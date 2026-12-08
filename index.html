@@ -416,19 +416,19 @@ var AIRCRAFT={
   ljet:{name:'Light Jet', ds:'entry business jet', tier:2.6, lvl:3},
   mjet:{name:'Midsize Jet', ds:'transcon business jet', tier:3.2, lvl:3} };
 var JOBS={
-  audio:{name:'Audio Panel Upgrade', era:1, credReq:0, ds:'New audio panel, intercom, jacks.', w:{work:1,diag:0.6,comp:0.7,fin:1.3}, pay:6000, fit:{piston:'amazing',lsa:'amazing'}},
-  elt:{name:'ELT 406 Install', era:1, credReq:0, ds:'Modern beacon plus registration.', w:{work:1,diag:0.5,comp:1.4,fin:0.6}, pay:5000, fit:{}},
+  audio:{name:'Audio Panel Upgrade', era:1, credReq:0, ds:'New audio panel, intercom, jacks.', w:{work:1,diag:0.6,comp:0.7,fin:1.3}, pay:6000, shifts:2, fit:{piston:'amazing',lsa:'amazing'}},
+  elt:{name:'ELT 406 Install', era:1, credReq:0, ds:'Modern beacon plus registration.', w:{work:1,diag:0.5,comp:1.4,fin:0.6}, pay:5000, shifts:2, fit:{}},
   cert:{name:'Pitot-Static & Altimeter (91.411)', era:1, credReq:0, ds:'24-month static system, altimeter, and altitude-reporting test. Keeps the airplane IFR-legal.', w:{work:0.6,diag:1.3,comp:1.5,fin:0.4}, pay:1600, shifts:1, fit:{}},
   xpdr:{name:'Transponder Test (91.413)', era:1, credReq:0, ds:'24-month ATC transponder check, Mode C and Mode S, run with the static test.', w:{work:0.5,diag:1.4,comp:1.4,fin:0.4}, pay:1100, shifts:1, fit:{}},
-  harness:{name:'Wiring Harness Fab', era:1, credReq:0, ds:'Build a clean custom harness.', w:{work:1.6,diag:0.7,comp:0.8,fin:1.1}, pay:7000, fit:{experimental:'amazing',warbird:'amazing'}},
-  radio:{name:'Com/Nav Radio Swap', era:1, credReq:0, ds:'Pull the old box, hang the new.', w:{work:1.1,diag:1,comp:0.8,fin:0.9}, pay:5000, fit:{}},
+  harness:{name:'Wiring Harness Fab', era:1, credReq:0, ds:'Build a clean custom harness.', w:{work:1.6,diag:0.7,comp:0.8,fin:1.1}, pay:7000, shifts:3, fit:{experimental:'amazing',warbird:'amazing'}},
+  radio:{name:'Com/Nav Radio Swap', era:1, credReq:0, ds:'Pull the old box, hang the new.', w:{work:1.1,diag:1,comp:0.8,fin:0.9}, pay:5000, shifts:2, fit:{}},
   glass:{name:'Glass Panel Retrofit', era:2, credReq:1, ds:'Steam gauges out, PFD/MFD in.', w:{work:1.4,diag:0.9,comp:1.1,fin:1.3}, pay:24000, fit:{tprop1:'amazing',tprop2:'amazing',twinpiston:'amazing',taildragger:'dead',experimental:'risky',warbird:'risky'}},
   ap:{name:'Autopilot Install', era:2, credReq:1, ds:'Servos, wiring, flight controller.', w:{work:1.3,diag:1.3,comp:1,fin:0.7}, pay:17000, fit:{tprop1:'amazing',tprop2:'amazing',twinpiston:'amazing',ljet:'amazing',mjet:'amazing',taildragger:'risky',experimental:'risky'}},
-  eis:{name:'Engine Monitor Install', era:2, credReq:0, ds:'Full EIS, probes, harness.', w:{work:1.2,diag:1,comp:0.9,fin:1}, pay:9000, fit:{piston:'amazing',experimental:'amazing',twinpiston:'amazing'}},
-  adsb:{name:'ADS-B Out Install', era:3, credReq:1, ds:'Mandate transponder + GPS source.', w:{work:1,diag:0.7,comp:1.5,fin:0.6}, pay:9000, fit:{piston:'amazing',lsa:'amazing',floatplane:'amazing',taildragger:'risky'}},
+  eis:{name:'Engine Monitor Install', era:2, credReq:0, ds:'Full EIS, probes, harness.', w:{work:1.2,diag:1,comp:0.9,fin:1}, pay:9000, shifts:3, fit:{piston:'amazing',experimental:'amazing',twinpiston:'amazing'}},
+  adsb:{name:'ADS-B Out Install', era:3, credReq:1, ds:'Mandate transponder + GPS source.', w:{work:1,diag:0.7,comp:1.5,fin:0.6}, pay:9000, shifts:3, fit:{piston:'amazing',lsa:'amazing',floatplane:'amazing',taildragger:'risky'}},
   datalink:{name:'Cockpit Connectivity', era:4, credReq:2, ds:'Cabin/cockpit datalink + antenna.', w:{work:1.3,diag:1.1,comp:1,fin:1.2}, pay:32000, fit:{ljet:'amazing',mjet:'amazing',taildragger:'dead',piston:'dead',lsa:'dead',experimental:'dead',warbird:'dead',heli:'risky',floatplane:'risky'}},
   radar:{name:'Weather Radar Install', era:4, credReq:2, ds:'Radome, waveguide, indicator.', w:{work:1.2,diag:1.3,comp:1,fin:0.9}, pay:21000, fit:{tprop1:'amazing',tprop2:'amazing',ljet:'amazing',mjet:'amazing',taildragger:'dead',lsa:'dead',warbird:'dead',experimental:'risky'}},
-  traffic:{name:'ADS-B In / Traffic', era:4, credReq:1, ds:'Traffic display and position feed.', w:{work:1,diag:1.2,comp:1.1,fin:0.8}, pay:11000, fit:{ljet:'amazing',mjet:'amazing',tprop1:'amazing',tprop2:'amazing',taildragger:'risky'}},
+  traffic:{name:'ADS-B In / Traffic', era:4, credReq:1, ds:'Traffic display and position feed.', w:{work:1,diag:1.2,comp:1.1,fin:0.8}, pay:11000, shifts:3, fit:{ljet:'amazing',mjet:'amazing',tprop1:'amazing',tprop2:'amazing',taildragger:'risky'}},
   expglass:{name:'Experimental Glass Panel', era:2, credReq:0, ds:'Non-cert glass for a homebuilt. All the features, none of the cert tax.', w:{work:1.3,diag:0.9,comp:0.6,fin:1.4}, pay:14000, fit:{experimental:'amazing',lsa:'amazing',taildragger:'solid',piston:'risky',twinpiston:'dead',tprop1:'dead',tprop2:'dead',ljet:'dead',mjet:'dead'}} };
 var FITMULT={amazing:1.4,solid:1.0,risky:0.7,dead:0.4};
 var FITWHY={ amazing:"Bread and butter for this shop.", solid:"Clean, profitable work.", risky:"Tight fit. Thin margin, real gotchas.", dead:"Wrong airplane. No STC, no business taking it." };
@@ -457,13 +457,13 @@ var SQUAWKS={
 var HF=[
   { s:"The owner is in the bay, pushing you to sign it off so he can make a 2pm departure. The static check is not finished.",
     safe:{ label:"Tell him it flies when the check is done.", run:function(){ STATE.safe.good++; nudge('comp',12); STATE.rep+=1; return {t:"You held the line. The check came back clean and he respected it. Quality up, and a little goodwill in the bank.", tone:'good'}; } },
-    risk:{ label:"Rush the check so he makes his slot.", run:function(){ if(Math.random()<0.35){ nudge('comp',6); return {t:"He made his 2 oclock and nothing bit you. That one was luck, and luck runs out.", tone:'neutral'}; } STATE.safe.bad++; nudge('comp',-20); STATE.cash-=800; return {t:"You missed a soft leak. It comes back as a squawk and a "+money(800)+" redo. The departure was not worth it.", tone:'bad'}; } } },
+    risk:{ label:"Rush the check so he makes his slot.", run:function(){ if(Math.random()<0.35){ nudge('comp',6); return {t:"He made his 2 oclock and nothing bit you. That one was luck, and luck runs out.", tone:'neutral'}; } STATE.safe.bad++; nudge('comp',-20); jobHit(-800,'Floor rework'); return {t:"You missed a soft leak. It comes back as a squawk and a "+money(800)+" redo. The departure was not worth it.", tone:'bad'}; } } },
   { s:"End of a long week, last hour of an autopilot rig, and your eyes are gone.",
     safe:{ label:"Bag it for the morning, finish fresh.", run:function(){ STATE.safe.good++; crewRest(15); nudge('diag',6); return {t:"You came back rested and finished it right the first time. The crew is sharper for the rest.", tone:'good'}; } },
     risk:{ label:"Push through and get it done tonight.", run:function(){ if(Math.random()<0.40){ STATE.tokens=Math.min(3,STATE.tokens+1); return {t:"You powered through and it held. One focus token banked. Do not make a habit of it.", tone:'neutral'}; } STATE.safe.bad++; nudge('diag',-18); crewRest(-12); return {t:"Tired hands, tired mistake. You will be redoing this in the morning, and the crew is wrung out.", tone:'bad'}; } } },
   { s:"The right crimper is loaned out. There is a pair of pliers sitting right here on the bench.",
     safe:{ label:"Track down the right tool first.", run:function(){ STATE.safe.good++; nudge('work',12); return {t:"Right tool, clean crimp, solid joint. Worth the walk.", tone:'good'}; } },
-    risk:{ label:"The pliers will do for a couple crimps.", run:function(){ if(Math.random()<0.30){ nudge('work',5); return {t:"It held this time. Barely.", tone:'neutral'}; } STATE.safe.bad++; nudge('work',-18); STATE.cash-=600; return {t:"That crimp fails on the pull test. Scrap the pin, redo it, "+money(600)+" in parts gone.", tone:'bad'}; } } },
+    risk:{ label:"The pliers will do for a couple crimps.", run:function(){ if(Math.random()<0.30){ nudge('work',5); return {t:"It held this time. Barely.", tone:'neutral'}; } STATE.safe.bad++; nudge('work',-18); jobHit(-600,'Floor rework'); return {t:"That crimp fails on the pull test. Scrap the pin, redo it, "+money(600)+" in parts gone.", tone:'bad'}; } } },
   { s:"The front desk pulls you off a half-pinned connector to take a customer call. Ten minutes gone.",
     safe:{ label:"Back up three steps and re-verify.", run:function(){ STATE.safe.good++; nudge('work',10); return {t:"You found your place and kept the run clean. No surprises later.", tone:'good'}; } },
     risk:{ label:"Pick up where you think you stopped.", run:function(){ if(Math.random()<0.40){ nudge('work',4); return {t:"You guessed right. This time.", tone:'neutral'}; } STATE.safe.bad++; nudge('work',-16); return {t:"You skipped a pin. Caught on the test, but it cost you a teardown to get back to it.", tone:'bad'}; } } },
@@ -472,7 +472,7 @@ var HF=[
     risk:{ label:"Tell them quick on the way out.", run:function(){ if(Math.random()<0.40){ nudge('comp',4); return {t:"They remembered it right. You got away with it.", tone:'neutral'}; } STATE.safe.bad++; nudge('comp',-14); nudge('fin',-8); return {t:"They guessed wrong on two connectors. Rework, and a messy section to clean up.", tone:'bad'}; } } },
   { s:"You spot a chafe point the lead already signed off on. He is senior and in a hurry.",
     safe:{ label:"Speak up and show him the chafe.", run:function(){ STATE.safe.good++; nudge('diag',14); STATE.rep+=1; return {t:"You called it. The lead thanked you later, quietly. That wire would have been a fire.", tone:'good'}; } },
-    risk:{ label:"He is the lead. Leave it alone.", run:function(){ if(Math.random()<0.25){ return {t:"It held. You got lucky, and you know it.", tone:'neutral'}; } STATE.safe.bad++; nudge('diag',-16); STATE.rep=Math.max(0,STATE.rep-1); STATE.cash-=700; return {t:"It chafed through in service. Warranty fix, "+money(700)+", and a ding to the shop name.", tone:'bad'}; } } },
+    risk:{ label:"He is the lead. Leave it alone.", run:function(){ if(Math.random()<0.25){ return {t:"It held. You got lucky, and you know it.", tone:'neutral'}; } STATE.safe.bad++; nudge('diag',-16); STATE.rep=Math.max(0,STATE.rep-1); jobHit(-700,'Floor rework'); return {t:"It chafed through in service. Warranty fix, "+money(700)+", and a ding to the shop name.", tone:'bad'}; } } },
   { s:"You have hung this same audio panel fifty times. The card says torque-check the rack.",
     safe:{ label:"Do the torque check anyway.", run:function(){ STATE.safe.good++; nudge('work',10); return {t:"The card is the card. Everything tight, everything signed.", tone:'good'}; } },
     risk:{ label:"Skip it, you have never had one back out.", run:function(){ if(Math.random()<0.35){ STATE.tokens=Math.min(3,STATE.tokens+1); return {t:"Saved a few minutes and nothing moved. A token banked, and a bad habit forming.", tone:'neutral'}; } STATE.safe.bad++; nudge('work',-16); return {t:"One screw backed out on the first flight. The whole rack comes back out. Redo.", tone:'bad'}; } } },
@@ -481,16 +481,16 @@ var HF=[
     risk:{ label:"Do it your way, let him sort his.", run:function(){ if(Math.random()<0.40){ nudge('fin',4); return {t:"Your route worked out. The mood on the floor did not.", tone:'neutral'}; } STATE.safe.bad++; nudge('fin',-14); crewRest(-10); return {t:"Two routes that fight each other and a sour shop. The section looks it, and morale dips.", tone:'bad'}; } } },
   { s:"The old hands here always safety-wire it a certain way. The manual shows a different method.",
     safe:{ label:"Follow the manual.", run:function(){ STATE.safe.good++; nudge('comp',12); return {t:"By the data. The inspector will not have a word to say.", tone:'good'}; } },
-    risk:{ label:"Do it the shop way, like always.", run:function(){ if(Math.random()<0.35){ nudge('comp',4); return {t:"Nobody checked. This time.", tone:'neutral'}; } STATE.safe.bad++; nudge('comp',-16); STATE.cash-=500; return {t:"It does not match the approved data. Redo the wire and the paperwork, "+money(500)+" of time gone.", tone:'bad'}; } } },
+    risk:{ label:"Do it the shop way, like always.", run:function(){ if(Math.random()<0.35){ nudge('comp',4); return {t:"Nobody checked. This time.", tone:'neutral'}; } STATE.safe.bad++; nudge('comp',-16); jobHit(-500,'Floor rework'); return {t:"It does not match the approved data. Redo the wire and the paperwork, "+money(500)+" of time gone.", tone:'bad'}; } } },
   { s:"Stuff at home is heavy and your head is not in the bay today.",
     safe:{ label:"Take routine bench work, off the critical rig.", run:function(){ STATE.safe.good++; nudge('work',8); crewRest(6); return {t:"You stayed in your lane and kept it clean. Smart to know it was not your day for the hard stuff.", tone:'good'}; } },
     risk:{ label:"Grab the complex job anyway.", run:function(){ if(Math.random()<0.30){ nudge('work',5); return {t:"You held it together. Today.", tone:'neutral'}; } STATE.safe.bad++; nudge('work',-16); nudge('diag',-8); return {t:"Your head was somewhere else and it showed on a job that could not afford it. Mistakes to unwind.", tone:'bad'}; } } },
   { s:"You are about to power up the bus, but you have not checked whether anyone has hands in the panel.",
     safe:{ label:"Call it out and clear the bay first.", run:function(){ STATE.safe.good++; nudge('diag',10); STATE.rep+=1; return {t:"Clear and called. Everybody safe, everybody sharp. That is how a floor should run.", tone:'good'}; } },
-    risk:{ label:"Flip it, everyone knows the drill.", run:function(){ if(Math.random()<0.30){ return {t:"Nobody was reaching in. This time.", tone:'neutral'}; } STATE.safe.bad++; nudge('diag',-14); STATE.cash-=900; crewRest(-12); return {t:"Popped a board with a hand still in it. A scare, a "+money(900)+" repair, and a rattled crew.", tone:'bad'}; } } },
+    risk:{ label:"Flip it, everyone knows the drill.", run:function(){ if(Math.random()<0.30){ return {t:"Nobody was reaching in. This time.", tone:'neutral'}; } STATE.safe.bad++; nudge('diag',-14); jobHit(-900,'Floor rework'); crewRest(-12); return {t:"Popped a board with a hand still in it. A scare, a "+money(900)+" repair, and a rattled crew.", tone:'bad'}; } } },
   { s:"This connectivity box is new to you and the wiring is not obvious.",
     safe:{ label:"Pull the manual and ask Echo.", run:function(){ STATE.safe.good++; nudge('diag',12); return {t:"You did it right the first time instead of fast the wrong way.", tone:'good'}; } },
-    risk:{ label:"Wing it from a similar install.", run:function(){ if(Math.random()<0.35){ nudge('diag',5); return {t:"Close enough to the last one that it worked. Could have gone the other way.", tone:'neutral'}; } STATE.safe.bad++; nudge('diag',-16); STATE.cash-=700; return {t:"Wrong assumption, a small puff of smoke, and a "+money(700)+" board to replace. Rework.", tone:'bad'}; } } } ];
+    risk:{ label:"Wing it from a similar install.", run:function(){ if(Math.random()<0.35){ nudge('diag',5); return {t:"Close enough to the last one that it worked. Could have gone the other way.", tone:'neutral'}; } STATE.safe.bad++; nudge('diag',-16); jobHit(-700,'Floor rework'); return {t:"Wrong assumption, a small puff of smoke, and a "+money(700)+" board to replace. Rework.", tone:'bad'}; } } } ];
 
 function pickHFIndex(state, avoid){
   var recent=(state&&state.recentHF)||[];
@@ -550,7 +550,10 @@ var EVENTS=[
   { key:'anxious', title:'THE CUSTOMER CALLS', weight:2, cond:function(){ return STATE.bays.some(function(b){ return b.job && b.shiftsDone<b.shiftsNeed; }); }, text:"An owner whose airplane is torn down is nervous about the downtime and wants to hear from you.", choices:[ {label:'TALK THEM THROUGH IT', run:function(){ if((STATE.charisma||3)>=5 || Math.random()<0.6){ STATE.culture=clamp(STATE.culture+2,0,100); STATE.rep+=1; return "You walked them through the work and set expectations. They hung up reassured. +1 rep."; } return "You did your best to reassure them. Still a little anxious, but they appreciated the call."; }}, {label:'TELL THEM IT IS HANDLED', run:function(){ if(Math.random()<0.5){ STATE.rep=Math.max(0,STATE.rep-1); return "You brushed it off. They felt dismissed and grumbled to a hangar neighbor. -1 rep."; } return "Short and to the point. They let it go this time."; }} ] } ];
 
 /* ---- STATE ---- */
-function mkCrew(name,tag,wi,ig,tr,pa,cred,color){ return {name:name,tag:tag,wiring:wi,integ:ig,trouble:tr,paper:pa,cred:cred,color:color,bay:null,power:100,elig:cred,loyalty:70,oemCerts:{},wage:Math.round(1500+cred*1200+((wi+ig+tr+pa)/4)*180),lastTrain:1,trainedThrough:1,homegrown:false,study:0}; }
+function mkCrew(name,tag,wi,ig,tr,pa,cred,color){ return {name:name,tag:tag,wiring:wi,integ:ig,trouble:tr,paper:pa,cred:cred,color:color,bay:null,power:100,elig:cred,loyalty:70,oemCerts:{},wage:Math.round(1500+cred*1200+((wi+ig+tr+pa)/4)*180),lastTrain:1,trainedThrough:1,homegrown:false,study:0,jobs:0,hits:0,comebacks:0,hist:[{d:careerStamp(),t:'Joined the shop as '+credName(cred)+'.'}]}; }
+/* Every tech carries a career: when they joined, what they earned, who they brought along. */
+function careerStamp(){ try{ return gMonthName()+', Year '+gYear(); }catch(e){ return 'Jan, Year 1'; } }
+function careerNote(c,t){ if(!c) return; c.hist=c.hist||[]; c.hist.push({d:careerStamp(),t:t}); if(c.hist.length>12) c.hist.splice(1,1); }
 function withStudy(c,n){ c.study=n; return c; }
 function freshBay(){ return {job:null,owner:null,bars:{work:0,diag:0,comp:0,fin:0},shiftsDone:0,shiftsNeed:4,crew:[],rush:0,ot:0,corners:0}; }
 function makeState(){
@@ -684,10 +687,20 @@ SCREENS.intro=function(){
     +'<div class="panel"><div class="chief">Chief leans on the bench and looks you over.<br><br>"So you finally did it. Your name is on the door, you are an AEA member shop now, and that means something on this field.<br><br>Here is the deal. The work is honest, the customers talk, and the inspector remembers everything. Win the right jobs, put the right people on them, and never let a squawk leave the building.<br><br>Your people are not certified by paying a fee. They earn it on the bench, one job at a time. Grow them. Take care of them. Doors open in five."</div></div>',
     actions:[ {label:'OPEN THE DOORS \u25BA', cls:'btn-go', on:function(){ newBoard(); go('floor'); }} ] };
 };
+/* Owners read the wall before they call. A strong rating brings more prospects
+   and a little more room in the budget; a weak one thins both. It needs a few
+   reviews on the wall before it counts for anything. */
+function wallEdge(){ var n=(STATE.reviewsFeed||[]).length, r=STATE.starRating||0;
+  if(n<3) return {leads:3,tol:1,t:''};
+  if(r>=4.5) return {leads:4,tol:1.06,t:'The wall is selling for you: an extra prospect each week, and owners trust your number.'};
+  if(r>=4.0) return {leads:3,tol:1.03,t:'A good wall. Owners give your number a little more room.'};
+  if(r>=3.0) return {leads:3,tol:1,t:''};
+  if(r>=2.5) return {leads:2,tol:0.93,t:'Owners are reading the wall. Fewer prospects, and less patience on price.'};
+  return {leads:2,tol:0.86,t:'The wall is hurting you. Prospects are thin and they expect a discount.'}; }
 function previewPay(a,j,fit){ var base=JOBS[j].pay*AIRCRAFT[a].tier*FITMULT[fit]; if(j==='adsb'&&STATE.adsbRush>0) base*=1.15; base*=rateMult(); base*=waveMult(j); return Math.round(base); }
 function newBoard(){ var ai=unlockedAircraft(), ji=unlockedJobs();
   function gen(){ var a=pick(ai); var j; if(STATE.adsbRush>0 && Math.random()<0.4 && JOBS.adsb.era<=STATE.era) j='adsb'; else if(Math.random()<0.32) j=pick(['cert','xpdr']); else j=pickBiasedJob(ji); return {a:a,j:j,fit:fitFor(a,j),owner:pick(OWNERS)}; }
-  var board=[gen(),gen(),gen()];
+  var board=[gen(),gen()]; for(var bi=2;bi<wallEdge().leads;bi++) board.push(gen());
   if(!board.some(function(b){ return b.fit==='amazing'||b.fit==='solid'; })){ var a=pick(ai); var good=ji.filter(function(j){ return fitFor(a,j)!=='dead'; }); var jj=good[0]||ji[0]; board[0]={a:a,j:jj,fit:fitFor(a,jj),owner:pick(OWNERS)}; }
   if(STATE.hotBoard){ board=board.map(function(b){ var f=fitFor(b.a,b.j); if(f==='dead'||f==='risky'){ var good=ji.filter(function(jj){ var ff=fitFor(b.a,jj); return ff==='amazing'||ff==='solid'; }); if(good.length){ var nj=pick(good); return {a:b.a,j:nj,fit:fitFor(b.a,nj),owner:b.owner}; } } return b; }); STATE.hotBoard=false; }
   /* Called-in accounts stay on the board until they are seen or they walk. */
@@ -819,7 +832,7 @@ SCREENS.quote=function(){
   var consCost=Math.round(consStd*0.80);
   /* The ceiling comes from the job itself, not your labor rate, so a Premium
      rate genuinely eats into what the customer will stand for. */
-  var ceiling=Math.round(baseNoRate*ct.tol*(1+(pj.interest||40)/200)*(1+cha*0.01));
+  var ceiling=Math.round(baseNoRate*ct.tol*wallEdge().tol*(1+(pj.interest||40)/200)*(1+cha*0.01));
   var ratio=total/ceiling;
   /* Read them right and you can read the room. Miss, and the middle of the
      range goes dark: you only find out when the number is badly off. */
@@ -1008,7 +1021,7 @@ SCREENS.floor=function(){
       +(worn?'<div class="note" style="text-align:left;margin-top:4px;color:var(--caution)">The crew on the bays is worn down. Fatigue is already cutting their work.</div>':'')+'</div>';
   }
   var tip=pickChiefTip(STATE);
-  var chiefChip = tip ? '<button class="chief-chip" style="width:100%;min-height:48px;display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0;padding:8px 12px;background:#16202b;border:2px solid var(--amber);border-radius:8px;box-shadow:0 0 0 2px rgba(255,176,40,.18)">'+chiefSprite(34)+'<span style="display:flex;flex-direction:column"><span class="pix" style="font-size:8px;color:var(--amber)">CHIEF</span><span class="ds" style="margin-top:2px">'+tip.short+'</span></span><span class="pix" style="margin-left:auto;font-size:8px;color:var(--amber)">\u25ba</span></button>' : '';
+  var chiefChip = tip ? '<button class="chief-chip" style="width:100%;min-height:48px;display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0;padding:8px 12px;background:#16202b;border:2px solid var(--amber);border-radius:8px;box-shadow:0 0 0 2px rgba(255,176,40,.18)">'+chiefSprite(34)+'<span style="display:flex;flex-direction:column"><span class="pix" style="font-size:8px;color:var(--amber);line-height:1.6">CHIEF</span><span style="margin-top:4px;font-family:\'VT323\',monospace;font-size:19px;line-height:1.1;color:var(--ink)">'+tip.short+'</span></span><span class="pix" style="margin-left:auto;font-size:8px;color:var(--amber)">\u25ba</span></button>' : '';
 
   return { html:tutorialBanner('floor')+'<div class="titlebar"><span class="t pix">'+STATE.shopName+'</span><span class="t pix">Bays '+bayCount()+' \u2022 Crew '+STATE.crew.length+'/'+crewSlots()+'</span></div>'
       + hangarScene()
@@ -1053,7 +1066,7 @@ SCREENS.board=function(){
       +'<div class="row2"><span class="badge b-'+b.fit+'">'+b.fit.toUpperCase()+' FIT</span>'+ (j.credReq>0?'<span class="cred '+credCls(j.credReq)+'">'+credName(j.credReq).toUpperCase()+'</span>':'') +'<span class="pay">~'+money(previewPay(b.a,b.j,b.fit))+'</span></div>'
       +'<div class="reason">'+FITWHY[b.fit]+'</div></div></div>'; }).join('');
   if(!STATE.board.length) cards='<div class="panel"><div class="note" style="text-align:left">The week’s prospects are spoken for. Run the week and check the board again, or go drum up business.</div></div>';
-  return { html:tutorialBanner('board')+'<h2 class="scrn">JOB BOARD</h2><div class="sub">Loading Bay '+(STATE.fillBay+1)+'. Watch the fit.</div>'+cards,
+  return { html:tutorialBanner('board')+'<h2 class="scrn">JOB BOARD</h2><div class="sub">Loading Bay '+(STATE.fillBay+1)+'. Watch the fit.</div>'+(wallEdge().t?'<div class="note" style="text-align:left;margin:0 0 8px;color:'+((STATE.starRating||0)>=4?'var(--scope)':'var(--caution)')+'">'+wallEdge().t+'</div>':'')+cards,
     actions:[ {label:'BACK', on:function(){ go('floor'); }} ],
     init:function(){ document.querySelectorAll('.card[data-i]').forEach(function(el){ el.onclick=function(){ sTab(); var b=STATE.board[+el.dataset.i]; var known=customerPersonality(b.owner); STATE.pendingJob={_lead:b,a:b.a,j:b.j,fit:b.fit,owner:b.owner,ctype:known||b.ctype||pick(CUSTYPES).k,tell:b.tell,say:b.say,known:!!known,boardIdx:+el.dataset.i}; STATE.sel=[]; STATE.floorPlane=b.a; go('meet'); }; }); } };
 };
@@ -1123,7 +1136,7 @@ function gainXP(c,job,f){ var w=job.w, tot=w.work+w.diag+w.comp+w.fin, base=0.40
    fatigue. Nothing here is random: the pace you pick is the risk you carry. */
 var PACE_ORDER=['steady','push','overtime'];
 var PACES={
-  steady:{label:'STEADY', tag:'by the book', sched:1, q:1.0, tire:12, xp:1.0, study:6, hf:0, col:'var(--scope)',
+  steady:{label:'STEADY', tag:'by the book', sched:1, q:1.0, tire:6, xp:1.0, study:6, hf:0, col:'var(--scope)',
     ds:'One shift per bay, every step done. The crew learns the most at this pace.'},
   push:{label:'PUSH', tag:'2x speed', sched:2, q:0.8, tire:17, xp:0.6, study:3, hf:0.45, col:'var(--caution)',
     ds:'Two shifts of schedule in one week by skipping steps. Thinner work, a judgment call or two, and a real comeback risk.'},
@@ -1278,7 +1291,9 @@ function checkComeback(){
       if(Math.random()<cb.risk){ STATE._cb=cb; go('comeback'); return true; } } }
   return false;
 }
-function comebackHit(amt,label){ STATE._jobHit=(STATE._jobHit||0)+amt; STATE._jobHitLabel=label; }
+/* Rework never touches cash directly. It rides to the next invoice as its own line. */
+function jobHit(amt,label){ var had=(STATE._jobHit||0)!==0 && STATE._jobHitLabel && STATE._jobHitLabel!==label; STATE._jobHit=(STATE._jobHit||0)+amt; STATE._jobHitLabel=had?'Rework and comebacks':label; }
+function comebackHit(amt,label){ jobHit(amt,label); }
 SCREENS.comeback=function(){
   var cb=STATE._cb; if(!cb){ go('floor'); return {html:'',actions:[]}; }
   var def=SQUAWKS[cb.j]||SQUAWKS.generic, ac=AIRCRAFT[cb.a]?AIRCRAFT[cb.a].name:'airplane';
@@ -1316,7 +1331,7 @@ function computeScores(bayIdx, squawkOk){
   /* A genuinely poor delivery gets part of the bill withheld. Quality has to carry the invoice. */
   var withheld = (q && total<12) ? Math.round(q.total*0.30) : 0;
   STATE.scores={cust:cust,insp:insp,pilot:pilot,total:total,hit:total>=24,squawkOk:squawkOk};
-  STATE.lastPayout=payout; STATE._withheld=withheld; STATE._repGain=Math.max(1,Math.round((total-12)*mult));
+  STATE.lastPayout=payout; STATE._withheld=withheld; var need=bay.shiftsNeed||4; STATE._repGain=Math.max(1,Math.round((total-12)*mult*(0.5+need/8)*(1-0.5*Math.min(1,(bay.rush||0)/need))));
 }
 /* ---- Phase F1: line-item invoice builder ---- */
 /* All fields in parts are PRE-SIGNED: positive = income, negative = cost.
@@ -1387,6 +1402,8 @@ function collect(){
   /* --- the heartbeat: the customer leaves a review based on how the job actually ran --- */
   var cust=ensureCustomer(bay.owner, bay.job.a, bay.job.ctype||'budget');
   var rv=computeReview(jobOutcome(bay), cust);
+  /* A sore review costs the name more than the job earned it. */
+  if(rv.stars<=2){ STATE._repGain=0; STATE.rep=Math.max(0,STATE.rep-2); }
   var acName=AIRCRAFT[bay.job.a]?AIRCRAFT[bay.job.a].name:bay.job.a;
   var review={custId:cust.id, cust:cust.name, aircraft:acName, stars:rv.stars, week:STATE.week, answered:false, text:rv.text, ticket:Math.max(0,STATE.lastPayout||0)};
   STATE.reviewsFeed.unshift(review);
@@ -1414,7 +1431,11 @@ function collect(){
   logComeback(bay, review, cust.id);
   if(STATE.scores.hit){ STATE.tokens=Math.min(3,STATE.tokens+1); STATE.fans+=1; }
   if(STATE.adsbRush>0) STATE.adsbRush--;
-  bay.crew.forEach(function(ci){ STATE.crew[ci].bay=null; STATE.crew[ci].power=clamp((STATE.crew[ci].power||100)+30,15,100); });
+  bay.crew.forEach(function(ci){ var tc=STATE.crew[ci]; tc.bay=null; tc.power=clamp((tc.power||100)+30,15,100);
+    tc.jobs=(tc.jobs||0)+1; if(STATE.scores.hit) tc.hits=(tc.hits||0)+1;
+    if(tc.jobs===1) careerNote(tc,'First delivery with this shop: '+JOBS[bay.job.j].name+'.');
+    else if(tc.jobs===10||tc.jobs===25||tc.jobs===50) careerNote(tc,tc.jobs+' jobs delivered.');
+    if(STATE.scores.hit && tc.hits===1) careerNote(tc,'First hit delivery: '+JOBS[bay.job.j].name+' for '+bay.owner+'.'); });
   STATE.bays[idx]=freshBay();
   sCash(); renderHUD();
   STATE.deliverQueue=STATE.deliverQueue.filter(function(b){ return b!==idx; });
@@ -1705,7 +1726,7 @@ SCREENS.manual=function(){
     +s('READING CUSTOMERS',
        'Four types, each wants a different pitch. Budget-minded wants honest value: lead with TALK SHOP. Status-seeker wants the best: SELL THE DREAM PANEL. Safety-minded wants it legal and right: LEAD WITH SAFETY. Tire-kicker is just shopping around, and a cold one can walk out on a bad pitch. Nobody tells you which type they are. A new walk-in gives you clues: what you see on the ramp, their first words, and an answer to each question you ask. Charisma buys more questions (one, then two at 5, three at 8). Some clues point two ways, so stack them. Read them right and the quote screen shows you how they feel about the number. Miss and you are quoting blind. A returning customer is an open book.')
     +s('THE QUOTE',
-       'The quote is labor plus avionics plus consumables. Warmer customers and higher charisma let you charge more. The shop buys the boxes it hangs, so the parts on the invoice cost real money; a dealership buys them cheaper. Selling the PREMIUM tier as a dealer pays a kickback on top. But mind the price: quote over their budget and they balk, and some walk on the spot. A second miss always walks. Even under their limit, a number right at the edge can get shopped around, tire-kickers and budget owners most of all. Loyal accounts give you more rope. Padding the bill or pushing premium on a budget customer hurts your review.')
+       'The quote is labor plus avionics plus consumables. Warmer customers and higher charisma let you charge more. The shop buys the boxes it hangs, so the parts on the invoice cost real money; a dealership buys them cheaper. Selling the PREMIUM tier as a dealer pays a kickback on top. But mind the price: quote over their budget and they balk, and some walk on the spot. A second miss always walks. Even under their limit, a number right at the edge can get shopped around, tire-kickers and budget owners most of all. Loyal accounts give you more rope. Owners read your review wall before they call: a strong rating brings an extra prospect each week and more room on price, a weak one thins both. Padding the bill or pushing premium on a budget customer hurts your review.')
     +s('DOING THE WORK',
        'Every job fills four quality bars: Workmanship, Diagnostics, Compliance, and Finish. Your techs\'s skills fill them, and how well the airplane fits the job sets the ceiling. Fit ratings run Amazing, Solid, Risky, or Dead. Do not take a dead-fit job. A FOCUS token leans the whole bay on one bar. At delivery you run a functional test and fix any squawk that comes up.')
     +s('THE WEEKLY PACE',
@@ -1715,7 +1736,7 @@ SCREENS.manual=function(){
     +s('SAFETY IS A CHOICE',
        'On the floor you will face judgment calls: rush it or do it right, cut a corner or take the time. Good calls protect your reputation and your crew. Bad calls risk rework, comebacks, and a hit to your name. Judgment calls only come up in weeks you chose to Push or run Overtime. A steady week has none.')
     +s('GROWING THE SHOP',
-       'Train techs up the credential ladder: Apprentice, CAET, Advanced, Master. Each rung takes SKILL and STUDY. Both build on the job, and study builds fastest in a steady week beside a more senior tech. When both bars fill, the tech sits a practical exam. Buy AEA courses that lift the whole shop. Become a dealer, Stocking then Authorized then Premier, to unlock gear and the kickback. Start an apprenticeship program to grow your own people and draw grant funding. Keep techs current with training or they lapse off certified work.')
+       'Train techs up the credential ladder: Apprentice, CAET, Advanced, Master. Each rung takes SKILL and STUDY. Both build on the job, and study builds fastest in a steady week beside a more senior tech. When both bars fill, the tech sits a practical exam. Tap a tech under Train to see their career: jobs delivered, credentials earned, and who they brought up. Buy AEA courses that lift the whole shop. Become a dealer, Stocking then Authorized then Premier, to unlock gear and the kickback. Start an apprenticeship program to grow your own people and draw grant funding. Keep techs current with training or they lapse off certified work.')
     +s('MONEY',
        'Money settles once per job, on one invoice at Collect Payment: labor, parts, the kickback, and your shop overhead, netted out. That is the only finance moment in the loop. Keep cash above water and keep the work flowing.')
     +s('HOW YOU WIN',
@@ -1734,7 +1755,7 @@ SCREENS.train=function(){
 };
 SCREENS.traintech=function(){
   var c=STATE.crew[STATE._tr];
-  if(c.bay!==null){ return { html:'<h2 class="scrn">'+c.name.toUpperCase()+'</h2><div class="panel"><div class="note" style="text-align:left">'+c.name+' is on a bay right now. Deliver that job to free them up before sending them to training.</div></div>', actions:[ {label:'BACK', on:function(){ go('train'); }} ] }; }
+  if(c.bay!==null){ return { html:'<h2 class="scrn">'+c.name.toUpperCase()+'</h2><div class="panel"><div class="note" style="text-align:left">'+c.name+' is on a bay right now. Deliver that job to free them up before sending them to training.</div>'+credLadder(c)+credTrack(c)+'</div>'+careerPanel(c), actions:[ {label:'BACK', on:function(){ go('train'); }} ] }; }
   var row=function(key,lab){ var v=c[key], cost=skillCost(v), dis=(v>=10||STATE.cash<cost); return '<button class="opt" data-sk="'+key+'" '+(dis?'disabled':'')+'>'+lab+' '+v.toFixed(1)+' '+pips(v)+' <span class="ok" style="float:right">'+(v>=10?'MAX':'+1  '+money(cost))+'</span></button>'; };
   var certBlock; var n=c.cred+1;
   if(c.cred>=3){ certBlock='<div class="infobox" style="border-color:var(--amber);color:#ffe6b8;background:#2a2410">Master. There is no higher rung. This one trains the rest now.</div>'; }
@@ -1744,7 +1765,7 @@ SCREENS.traintech=function(){
   }
   return { html:'<h2 class="scrn">TRAIN '+c.name.toUpperCase()+'</h2><div class="panel"><div class="row2" style="margin-top:0"><span class="cred '+credCls(c.cred)+'">'+credName(c.cred).toUpperCase()+'</span><span class="ds">avg skill '+avgSkill(c).toFixed(1)+'</span></div>'+credLadder(c)+credTrack(c)+'</div>'
       +'<div class="sub">Bench training, one point at a time.</div>'+row('wiring','Wiring')+row('integ','Integration')+row('trouble','Troubleshooting')+row('paper','Documentation')
-      +'<div class="sub" style="margin-top:10px">Credential</div>'+certBlock,
+      +'<div class="sub" style="margin-top:10px">Credential</div>'+certBlock+careerPanel(c),
     actions:[ {label:'BACK', on:function(){ go('train'); }} ],
     init:function(){
       document.querySelectorAll('.opt[data-sk]').forEach(function(el){ el.onclick=function(){ var k=el.dataset.sk, v=c[k], cost=skillCost(v); if(v>=10){ toast(c.name+' is maxed there.'); return; } if(STATE.cash<cost){ toast('Need '+money(cost)+'.'); return; } STATE.cash-=cost; c[k]=Math.min(10,c[k]+1); addStudy(c,8); refreshCurrency(c); sDrill(); renderHUD(); if(canCertify(c)) toast(c.name+' is ready to certify.'); go('traintech'); }; });
@@ -1752,6 +1773,12 @@ SCREENS.traintech=function(){
     } };
 };
 
+function careerPanel(c){
+  var hist=(c.hist||[]).slice().reverse().map(function(h){ return '<div class="clue" style="border-color:var(--edge)"><b style="color:var(--muted)">'+h.d.toUpperCase()+'</b>'+h.t+'</div>'; }).join('');
+  var next = c.cred>=3 ? 'Top of the ladder. The job now is passing it on.' : (canCertify(c) ? 'Ready to sit for '+credName(c.cred+1)+'.' : 'Next rung: '+credName(c.cred+1)+'.');
+  return '<div class="sub" style="margin-top:14px">Career</div><div class="panel"><div class="ledger"><span>Jobs delivered</span><b>'+(c.jobs||0)+'</b></div><div class="ledger"><span>Hit deliveries</span><b style="color:var(--amber)">'+(c.hits||0)+'</b></div>'
+    +((c.mentored||0)>0?'<div class="ledger"><span>Techs brought up</span><b style="color:var(--scope)">'+c.mentored+'</b></div>':'')
+    +'<div class="note" style="text-align:left;margin-top:8px">'+next+'</div><div class="cluelist">'+hist+'</div></div>'; }
 var CRED_MEANS=['', 'In this shop a CAET leads glass and autopilot work without the under-credential penalty, and is worth more on the open market.', 'CAET Advanced leads connectivity and radar work, and is senior enough to bring an apprentice along.', 'A Master is the top of the ladder. Every tech beside them on a bay learns faster.'];
 function grantCredential(passed){
   STATE._examMode=false;
@@ -1761,14 +1788,18 @@ function grantCredential(passed){
   var grad = wasAppr && nn===1 && STATE.apprentice;
   if(grad){ STATE.gradCount++; STATE.aeaRep+=5; STATE.rep+=3; c.loyalty=clamp((c.loyalty==null?70:c.loyalty)+20,0,100); c.homegrown=true; }
   else { STATE.aeaRep += (nn>=2?2:1); if(passed) STATE.aeaRep+=1; }
-  STATE._lastCred={name:c.name, cred:nn, grad:grad, passed:passed, fact:pick(AVI_FACTS), means:CRED_MEANS[nn]||''};
+  careerNote(c,'Earned '+credName(nn)+(passed?', and cleared the practical clean.':'.'));
+  /* The senior tech who brought them along gets it on their record too. */
+  var mentor=null; STATE.crew.forEach(function(o){ if(o!==c && o.cred>nn-1 && o.cred>=2 && (!mentor||o.cred>mentor.cred)) mentor=o; });
+  if(mentor){ mentor.mentored=(mentor.mentored||0)+1; careerNote(mentor,'Brought '+c.name+' up to '+credName(nn)+'.'); }
+  STATE._lastCred={name:c.name, cred:nn, grad:grad, passed:passed, mentor:mentor?mentor.name:null, fact:pick(AVI_FACTS), means:CRED_MEANS[nn]||''};
   sLevel(); renderHUD(); go(grad?'graduation':'credEarned');
 }
 SCREENS.credEarned=function(){
   var d=STATE._lastCred; if(!d){ go('train'); return {html:'',actions:[]}; }
   return { html:'<h2 class="scrn">CREDENTIAL EARNED</h2>'
      +'<div class="panel" style="text-align:center;border-color:var(--amber)"><div class="kick pix" style="font-size:8px;color:var(--sky)">'+d.name.toUpperCase()+' IS NOW</div><div class="big pix" style="font-size:13px;color:var(--amber);line-height:1.6;margin:10px 0">'+credName(d.cred).toUpperCase()+'</div>'+(d.passed?'<div class="hit">Cleared the practical clean.</div>':'<div class="sub" style="color:var(--caution)">Missed the practical, but the coursework carried it.</div>')+'</div>'
-     +(d.means?'<div class="panel"><div class="nm pix" style="font-size:8px;color:var(--amber)">WHAT IT MEANS</div><div class="note" style="text-align:left;margin-top:6px">'+d.means+'</div></div>':'')
+     +(d.means?'<div class="panel"><div class="nm pix" style="font-size:8px;color:var(--amber)">WHAT IT MEANS</div><div class="note" style="text-align:left;margin-top:6px">'+d.means+'</div>'+(d.mentor?'<div class="note" style="text-align:left;margin-top:6px;color:var(--scope)">'+d.mentor+' brought them along. It goes on both records.</div>':'')+'</div>':'')
      +'<div class="panel"><div class="nm pix" style="font-size:8px;color:var(--scope)">FROM THE BENCH</div><div class="note" style="text-align:left;margin-top:6px">'+d.fact+'</div></div>',
     actions:[ {label:'BACK TO TRAINING ►', cls:'btn-go', on:function(){ STATE._lastCred=null; go('train'); }} ] };
 };
@@ -2126,6 +2157,9 @@ var CHIEF_TIPS = [
   { id:'comebackWatch', priority:62, short:'That last job may come back',
     when:function(s){ return (s.comebacks||[]).some(function(c){ return c.risk>=0.30; }); },
     text:function(s){ var c=(s.comebacks||[]).filter(function(c){ return c.risk>=0.30; })[0]; return '"I would not bet on '+(c?c.owner:'that last one')+' staying gone. '+((c&&c.why&&c.why[0])?c.why[0]+'. ':'')+'When you push the week or build it cheap, the airplane remembers. If it taxis back in, stand behind it. And next time, run it steady."'; } },
+  { id:'crewFried', priority:75, short:'The crew is running on fumes',
+    when:function(s){ return (s.culture||0)<40 && (s.crew||[]).some(function(c){ return (c.power||100)<=45; }); },
+    text:function(s){ return '"Look at them, boss. Long weeks, one after another. Tired hands close up panels with mistakes inside, and good techs do not stay where they are ground down. Run it steady for a stretch. Let them rest, let them learn. The schedule will forgive you sooner than they will."'; } },
   { id:'coldLoyals', priority:60, short:'A loyal account is cooling',
     when:function(s){ return coldLoyal(s)!==null; },
     text:function(s){ var c=coldLoyal(s); return '"'+(c?c.name:'A loyal account')+' has not been in for a while. The loyal ones are exactly who Vance Mercer loves to peel off. A ramp pass or a quick call keeps them yours. Do not let that relationship go cold."'; } },
@@ -2390,6 +2424,25 @@ check('a comeback settles once when due, and a clean job stays gone', function()
 check('a rushed job reviews worse than the same job run steady', function(){
   var o={quality:0.7,onTime:true,priceFair:0,persoMatch:true}, r={quality:0.7,onTime:true,priceFair:0,persoMatch:true,rushed:1};
   return computeReview(r,{personality:'safety'}).stars<computeReview(o,{personality:'safety'}).stars;
+});
+check('the review wall changes how many prospects call and how much room they give', function(){
+  var save=STATE; STATE=makeState(); var a=wallEdge();
+  STATE.reviewsFeed=[{},{},{}]; STATE.starRating=4.7; var hi=wallEdge(); STATE.starRating=2.2; var lo=wallEdge(); STATE.starRating=3.5; var mid=wallEdge();
+  STATE=save; return a.leads===3 && a.tol===1 && hi.leads===4 && hi.tol>1 && lo.leads===2 && lo.tol<1 && mid.tol===1;
+});
+check('small installs are short jobs and the big ones still take four shifts', function(){ return JOBS.audio.shifts===2 && JOBS.radio.shifts===2 && JOBS.harness.shifts===3 && !JOBS.glass.shifts && JOBS.cert.shifts===1; });
+check('a tech carries a career record that grows with credentials, and the mentor is credited', function(){
+  var save=STATE; STATE=makeState(); var g=go; go=function(n){ STATE.screen=n; };
+  var gary=STATE.crew[1], dana=STATE.crew[0], n0=gary.hist.length;
+  STATE._certTech=1; STATE._certNext=1; grantCredential(true);
+  var ok = n0===1 && gary.hist.length===2 && /CAET/.test(gary.hist[1].t) && gary.cred===1 && gary.study===0 && dana.mentored===1 && /Gary/.test(dana.hist[dana.hist.length-1].t);
+  go=g; STATE=save; return ok;
+});
+check('floor rework rides to the invoice instead of touching cash', function(){
+  var save=STATE; STATE=makeState(); var c0=STATE.cash; var r=Math.random; Math.random=function(){ return 0.99; };
+  HF[0].risk.run(); Math.random=r; var ok=(STATE.cash===c0 && STATE._jobHit===-800 && STATE._jobHitLabel==='Floor rework');
+  jobHit(-300,'Comeback rework'); ok=ok && STATE._jobHit===-1100 && STATE._jobHitLabel==='Rework and comebacks';
+  STATE=save; return ok;
 });
 check('overtime pay is its own minus line on the one invoice', function(){
   var inv=buildInvoice({labor:5000,parts:-1000,ot:800,overhead:-500});
