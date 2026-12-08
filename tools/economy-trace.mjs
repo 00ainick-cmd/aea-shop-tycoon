@@ -133,6 +133,9 @@ const RENT = [0, 600, 1400, 2800, 5000, 8000];
 // Starting crew wages (from mkCrew formula: wage = round(1500 + cred*1200 + avgSkill*180))
 // Dana: avgSkill 6.75, cred 2  -> round(1500 + 2400 + 1215) = 5115/mo
 // Gary: avgSkill 4.25, cred 1  -> round(1500 + 1200 +  765) = 3465/mo
+// (Gary now opens as an apprentice at 2265/mo and makes CAET within the first
+//  couple of months; the trace keeps his CAET steady state. The pace call,
+//  quote walks, and comebacks are not modeled here: this trace is a Steady run.)
 const STARTING_PAYROLL = 5115 + 3465; // 8580/mo, charged every 4 weeks
 
 // Insurance formula: clamp(round(1200 - culture*10), 300, 1300)

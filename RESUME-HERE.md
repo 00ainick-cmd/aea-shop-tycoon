@@ -1,6 +1,14 @@
 # Resume here: AEA Member Shop Tycoon (shop-first refocus)
 
-**Last worked:** 2026-07-28. **Where we are:** all six refocus phases are built, plus a five-pass review-driven overhaul (stakes, skill, realism, UX, content) recorded in `docs/plans/2026-07-28-review-fix-overhaul.md`. 48 self-tests pass. Fonts are embedded, so the single file is fully self-contained.
+**Last worked:** 2026-12-08. **Where we are:** all six refocus phases are built, plus the five-pass review-driven overhaul (`docs/plans/2026-07-28-review-fix-overhaul.md`), plus the December ideas layered onto the July build (below). 63 self-tests pass. Fonts are embedded, so the single file is fully self-contained.
+
+**December ideas, now in `index.html`:**
+
+- **Owner types behind clues.** A lead is stamped with a hidden type when it hits the board. The player reads a ramp tell, the first words, and one to three question answers (charisma buys questions). A right read lights up the quote mood; a misread quotes blind.
+- **Owners who walk on a quote.** `quoteWalkChance()`: never on a comfortable number, sometimes at the edge (they shop it), more often over budget. Loyal accounts and good reads walk less. A walk gets its own screen with the lesson.
+- **Weekly pace call.** Steady, Push, or Overtime on the Floor (`PACES`). Push and Overtime cover two shifts a week. Push thins the work; Overtime costs pay (its own invoice line), fatigue, and culture. Judgment calls only fire in a Push or Overtime week, never in a Steady one.
+- **Comeback squawks.** Every delivery shows a comeback risk with reasons (`comebackRisk()`): pushed weeks, cut corners, worn crew, budget box, lean consumables, slipped squawk. Due jobs settle a few weeks later on a Comeback screen. Rework lands on the next invoice. This replaces the random warranty event.
+- **Techs grow toward CAET.** Each rung needs SKILL and STUDY. Study builds on the job, fastest in a steady week beside a senior tech. Gary now starts as an apprentice partway to his CAET with Dana as mentor.
 
 **Live demo (shareable, plays on any device):** https://00ainick-cmd.github.io/aea-shop-tycoon/
 **Repo (public):** https://github.com/00ainick-cmd/aea-shop-tycoon . Pages serves `index.html` from the `main` branch root, so every push to `main` updates the live demo automatically.

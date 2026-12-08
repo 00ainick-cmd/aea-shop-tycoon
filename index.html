@@ -213,6 +213,19 @@
   .cust-card .cc-row{ display:flex; align-items:center; gap:6px; margin-top:5px; flex-wrap:wrap; }
   .cust-card .cc-detail{ font-size:17px; color:var(--muted); margin-top:4px; }
   .rank-badge{ font-family:'Press Start 2P',monospace; font-size:7px; padding:4px 6px; border-radius:4px; border:2px solid var(--edge); }
+  /* credential track: two slim bars toward the next rung, and the career ladder */
+  .ctrack{ display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+  .ctrack .cl{ display:flex; align-items:center; gap:6px; font-family:'Press Start 2P',monospace; font-size:7px; color:var(--muted); }
+  .ctrack .cl i{ flex:0 0 44px; font-style:normal; }
+  .ctrack .cb{ flex:1; height:8px; background:#0a0f15; border:2px solid var(--edge); border-radius:3px; overflow:hidden; }
+  .ctrack .cb > div{ height:100%; background:var(--sky); } .ctrack .cb.st > div{ background:var(--amber); } .ctrack .cb.full > div{ background:var(--scope); }
+  .ladder{ display:flex; gap:5px; margin-top:8px; }
+  .ladder .rung{ flex:1; min-height:44px; display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Press Start 2P',monospace; font-size:7px; line-height:1.5; padding:4px 2px; border:2px solid var(--edge); border-radius:5px; background:#0e1a26; color:var(--muted); }
+  .ladder .rung.done{ color:var(--scope); border-color:#1a4a38; } .ladder .rung.now{ color:#2a1700; background:var(--amber); border-color:#ffe2a3; }
+  .cluelist{ margin-top:8px; display:flex; flex-direction:column; gap:6px; }
+  .clue{ border-left:4px solid var(--sky); padding:6px 8px; background:#0e1a26; border-radius:0 5px 5px 0; font-size:19px; line-height:1.15; }
+  .clue b{ display:block; font-family:'Press Start 2P',monospace; font-size:7px; color:var(--sky); margin-bottom:4px; font-weight:normal; }
+  .seg .sm{ display:block; font-family:'VT323',monospace; font-size:16px; color:var(--muted); margin-top:4px; letter-spacing:0; }
 </style>
 </head>
 <body>
@@ -447,7 +460,7 @@ var HF=[
     risk:{ label:"Rush the check so he makes his slot.", run:function(){ if(Math.random()<0.35){ nudge('comp',6); return {t:"He made his 2 oclock and nothing bit you. That one was luck, and luck runs out.", tone:'neutral'}; } STATE.safe.bad++; nudge('comp',-20); STATE.cash-=800; return {t:"You missed a soft leak. It comes back as a squawk and a "+money(800)+" redo. The departure was not worth it.", tone:'bad'}; } } },
   { s:"End of a long week, last hour of an autopilot rig, and your eyes are gone.",
     safe:{ label:"Bag it for the morning, finish fresh.", run:function(){ STATE.safe.good++; crewRest(15); nudge('diag',6); return {t:"You came back rested and finished it right the first time. The crew is sharper for the rest.", tone:'good'}; } },
-    risk:{ label:"Push through and get it done tonight.", run:function(){ if(Math.random()<0.40){ STATE.tokens=Math.min(3,STATE.tokens+1); return {t:"You powered through and it held. One overtime token banked. Do not make a habit of it.", tone:'neutral'}; } STATE.safe.bad++; nudge('diag',-18); crewRest(-12); return {t:"Tired hands, tired mistake. You will be redoing this in the morning, and the crew is wrung out.", tone:'bad'}; } } },
+    risk:{ label:"Push through and get it done tonight.", run:function(){ if(Math.random()<0.40){ STATE.tokens=Math.min(3,STATE.tokens+1); return {t:"You powered through and it held. One focus token banked. Do not make a habit of it.", tone:'neutral'}; } STATE.safe.bad++; nudge('diag',-18); crewRest(-12); return {t:"Tired hands, tired mistake. You will be redoing this in the morning, and the crew is wrung out.", tone:'bad'}; } } },
   { s:"The right crimper is loaned out. There is a pair of pliers sitting right here on the bench.",
     safe:{ label:"Track down the right tool first.", run:function(){ STATE.safe.good++; nudge('work',12); return {t:"Right tool, clean crimp, solid joint. Worth the walk.", tone:'good'}; } },
     risk:{ label:"The pliers will do for a couple crimps.", run:function(){ if(Math.random()<0.30){ nudge('work',5); return {t:"It held this time. Barely.", tone:'neutral'}; } STATE.safe.bad++; nudge('work',-18); STATE.cash-=600; return {t:"That crimp fails on the pull test. Scrap the pin, redo it, "+money(600)+" in parts gone.", tone:'bad'}; } } },
@@ -516,8 +529,6 @@ var EVENTS=[
   { key:'apprentice', title:'A NEW GRAD WALKS IN', weight:2, text:"A fresh graduate is at the counter asking for a shot. Low hours, eager, cheap, and an apprentice you can grow. Needs an open crew slot.",
     choices:[ {label:'TAKE A CHANCE ($3,000)', run:function(){ if(STATE.crew.length>=crewSlots()) return "Every bench is full. You took their number for when a slot opens."; if(STATE.cash<3000) return "You cannot cover the start cost right now."; STATE.cash-=3000; STATE.crew.push(mkCrew('Rook',"Green out of school. Raw skills, but soaks up everything.",3,3,3,3,0,'#9be8c8')); return "Rook is on the payroll as an apprentice. Put them on jobs and run them through training and they will grow."; }},
       {label:'REFER THEM OUT', run:function(){ STATE.rep+=1; return "You pointed them to a shop that was hiring. Good for the trade, good for your name. +1 rep."; }} ]},
-  { key:'warranty', title:'WARRANTY CALLBACK', weight:2, text:"A panel you delivered last quarter has an intermittent squawk and the owner is unhappy. The shop stands behind its work.",
-    choices:[ {label:'GO FIX IT', run:function(){ STATE.activeBay=null; launchSquawk(SQUAWKS.generic, function(ok){ if(ok){ STATE.rep+=2; result("You stood behind the work and nailed it on the comeback. The owner is a fan for life. +2 rep."); } else { var f=Math.round(1500+Math.random()*1500); STATE.cash-=f; STATE.rep=Math.max(0,STATE.rep-2); result("Took a couple tries and a "+money(f)+" goodwill credit. -2 rep. Quality compounds, good and bad."); } }); return null; }} ]},
   { key:'feature', title:'TRADE MAGAZINE FEATURE', min:2, weight:1, text:"The industry magazine wants to feature your shop and a recent job. Free press, big reach.",
     choices:[ {label:'GIVE THEM THE TOUR', run:function(){ STATE.rep+=5; return "The spread runs and the phone starts ringing. +5 rep. Money cannot buy that kind of reach."; }} ]},
   { key:'tooling', title:'NEW TEST SET FOR SALE', weight:1, text:"A clean ramp test set comes up for sale. Buy it and every job gets a small quality edge.",
@@ -539,12 +550,13 @@ var EVENTS=[
   { key:'anxious', title:'THE CUSTOMER CALLS', weight:2, cond:function(){ return STATE.bays.some(function(b){ return b.job && b.shiftsDone<b.shiftsNeed; }); }, text:"An owner whose airplane is torn down is nervous about the downtime and wants to hear from you.", choices:[ {label:'TALK THEM THROUGH IT', run:function(){ if((STATE.charisma||3)>=5 || Math.random()<0.6){ STATE.culture=clamp(STATE.culture+2,0,100); STATE.rep+=1; return "You walked them through the work and set expectations. They hung up reassured. +1 rep."; } return "You did your best to reassure them. Still a little anxious, but they appreciated the call."; }}, {label:'TELL THEM IT IS HANDLED', run:function(){ if(Math.random()<0.5){ STATE.rep=Math.max(0,STATE.rep-1); return "You brushed it off. They felt dismissed and grumbled to a hangar neighbor. -1 rep."; } return "Short and to the point. They let it go this time."; }} ] } ];
 
 /* ---- STATE ---- */
-function mkCrew(name,tag,wi,ig,tr,pa,cred,color){ return {name:name,tag:tag,wiring:wi,integ:ig,trouble:tr,paper:pa,cred:cred,color:color,bay:null,power:100,elig:cred,loyalty:70,oemCerts:{},wage:Math.round(1500+cred*1200+((wi+ig+tr+pa)/4)*180),lastTrain:1,trainedThrough:1,homegrown:false}; }
-function freshBay(){ return {job:null,owner:null,bars:{work:0,diag:0,comp:0,fin:0},shiftsDone:0,shiftsNeed:4,crew:[]}; }
+function mkCrew(name,tag,wi,ig,tr,pa,cred,color){ return {name:name,tag:tag,wiring:wi,integ:ig,trouble:tr,paper:pa,cred:cred,color:color,bay:null,power:100,elig:cred,loyalty:70,oemCerts:{},wage:Math.round(1500+cred*1200+((wi+ig+tr+pa)/4)*180),lastTrain:1,trainedThrough:1,homegrown:false,study:0}; }
+function withStudy(c,n){ c.study=n; return c; }
+function freshBay(){ return {job:null,owner:null,bars:{work:0,diag:0,comp:0,fin:0},shiftsDone:0,shiftsNeed:4,crew:[],rush:0,ot:0,corners:0}; }
 function makeState(){
   return { cash:6000, rep:0, week:1, fans:0, tokens:3, level:1, era:1, spec:{}, rate:1, screen:'title', shopName:'BEACON AVIONICS',
     crew:[ mkCrew('Dana',"Bench vet. Finds a chafed wire by smell. Allergic to paperwork.",8,6,9,4,2,'#ffb028'),
-           mkCrew('Gary',"Fresh school grad with his CAET. Eager. Labels everything twice.",4,4,3,6,1,'#36e0a0') ],
+           withStudy(mkCrew('Gary',"Fresh out of school and studying for his CAET. Eager. Labels everything twice.",4,4,3,6,0,'#36e0a0'),40) ],
     bays:[ freshBay() ], floorPlane:'piston', board:[], boardWeek:0, fillBay:0, pendingJob:null, sel:[], _tr:0, detailBay:0,
     activeSquawk:null, activeBay:0, deliverQueue:[], scores:null, lastPayout:0, lastNet:0, jobsDone:0,
     hired:{}, auths:{}, passive:0, hf:null, hfResult:null, recentHF:[], safe:{good:0,bad:0},
@@ -557,6 +569,7 @@ function makeState(){
     pendingOverhead:0, _lastReview:null, _respondIdx:null,
     _seenTips:{}, demandWave:null, _activeTip:null, chiefSteps:null, showOne:null,
     _jobHit:0, _jobHitLabel:null, _invoice:null,
+    pace:'steady', comebacks:[], pendingOT:0, _cb:null, _walk:null,
     tutorial:{step:0, done:false} };
 }
 var STATE=makeState();
@@ -577,7 +590,17 @@ function bayCount(){ return [0,1,2,3,4,5][STATE.level]; }
 function crewSlots(){ return [0,2,4,5,6,7][STATE.level]; }
 function bestStat(k){ var m=0; STATE.crew.forEach(function(c){ if(c[k]>m) m=c[k]; }); return m; }
 function avgSkill(c){ return (c.wiring+c.integ+c.trouble+c.paper)/4; }
-function canCertify(c){ var n=c.cred+1; return n<=3 && avgSkill(c)>=CRED_SKILL[n]; }
+/* A credential is earned two ways at once: hands sharp enough (skill) and the
+   book work done (study). Study builds on the bench, faster beside a mentor. */
+function skillReady(c){ var n=c.cred+1; return n<=3 && avgSkill(c)>=CRED_SKILL[n]; }
+function canCertify(c){ return skillReady(c) && (c.study||0)>=100; }
+function addStudy(c,amt){ if(c.cred>=3) return; c.study=clamp((c.study||0)+amt,0,100); }
+function credProgress(c){ if(c.cred>=3) return null; var n=c.cred+1, lo=CRED_SKILL[c.cred], hi=CRED_SKILL[n];
+  return { next:n, skill:clamp((avgSkill(c)-lo)/(hi-lo),0,1), study:clamp((c.study||0)/100,0,1) }; }
+function credTrack(c){ var p=credProgress(c); if(!p) return '';
+  var bar=function(lab,v,cls){ return '<div class="cl"><i>'+lab+'</i><div class="cb '+cls+(v>=1?' full':'')+'"><div style="width:'+Math.round(v*100)+'%"></div></div></div>'; };
+  return '<div class="ctrack" aria-label="progress toward '+credName(p.next)+'">'+bar('SKILL',p.skill,'')+bar('STUDY',p.study,'st')+'</div>'; }
+function credLadder(c){ return '<div class="ladder">'+[0,1,2,3].map(function(i){ return '<div class="rung'+(i<c.cred?' done':(i===c.cred?' now':''))+'">'+credName(i).toUpperCase().replace(' ','<br>')+'</div>'; }).join('')+'</div>'; }
 function skillCost(v){ return 1000 + rnd(v)*200; }
 function credName(c){ return ['Apprentice','CAET','CAET Advanced','Master'][c]||'Apprentice'; }
 function credCls(c){ return 'c'+c; }
@@ -626,10 +649,10 @@ function relRankCls(rel){ return 'c'+Math.min(3,rel); }
 var TUTORIAL_STEPS=[
   {screen:'floor', text:"Welcome to your shop. Tap the empty bay to go find work."},
   {screen:'board', text:"Pick a job that fits the airplane. Green fits are your bread and butter."},
-  {screen:'meet',  text:"Read the customer, then match your approach to warm them up."},
+  {screen:'meet',  text:"Read the clues, ask a question, then match your approach to the owner."},
   {screen:'quote', text:"Price the job. Warmer customers pay more. Send it when the number works."},
   {screen:'assign',text:"Put a tech on the bay. Their skills fill the four quality bars."},
-  {screen:'floor', text:"Now tap RUN A SHIFT to build the job. Watch the bars fill."},
+  {screen:'floor', text:"Now tap RUN THE WEEK to build the job. Watch the bars fill."},
   {screen:'review',text:"Delivery. You get paid on one invoice, and the customer leaves a review. That is the loop."}
 ];
 function tutorialActive(){ return STATE.tutorial && !STATE.tutorial.done; }
@@ -669,6 +692,7 @@ function newBoard(){ var ai=unlockedAircraft(), ji=unlockedJobs();
   if(STATE.hotBoard){ board=board.map(function(b){ var f=fitFor(b.a,b.j); if(f==='dead'||f==='risky'){ var good=ji.filter(function(jj){ var ff=fitFor(b.a,jj); return ff==='amazing'||ff==='solid'; }); if(good.length){ var nj=pick(good); return {a:b.a,j:nj,fit:fitFor(b.a,nj),owner:b.owner}; } } return b; }); STATE.hotBoard=false; }
   /* Called-in accounts stay on the board until they are seen or they walk. */
   (STATE.invites||[]).forEach(function(iv){ board.push(iv); });
+  board.forEach(dressLead);
   STATE.board=board; STATE.boardWeek=STATE.week; }
 function dropInvite(owner){ if(STATE.invites) STATE.invites=STATE.invites.filter(function(iv){ return iv.owner!==owner; }); }
 /* One board of prospects per week. It refreshes when the shop clock moves, not when you re-tap the bay. */
@@ -682,6 +706,64 @@ var CUSTYPES=[
  {k:'tire', name:'Tire-kicker', val:'rapport', tol:1.02, hint:'Just shopping numbers. Hard to close cold.', blurb:'Just getting some quotes. Not committing to anything today.'}
 ];
 function ctype(k){ for(var i=0;i<CUSTYPES.length;i++) if(CUSTYPES[i].k===k) return CUSTYPES[i]; return CUSTYPES[0]; }
+/* Nobody walks in wearing a label. A cold owner's type hides behind clues: what
+   you see on the ramp, what they say first, and how they answer a question. Some
+   clues point two ways on purpose, so one clue rarely settles it. */
+var CLUES={
+ budget:{ tell:["Tired paint, but the logs are in a neat binder.","Drove up in a ten-year-old pickup with a tow bar in the bed.","Fresh tires and brakes. The interior is all original."],
+          say:["I love this airplane, but I am not made of money.","What is this really going to run me, out the door?","My last shop surprised me on the bill. I do not like surprises."],
+          ask:{mission:"Weekend trips and the odd hamburger run. Nothing fancy.", money:"I have a number in my head, and it is not a big one.", time:"The annual is in the spring. I would like it done by then."} },
+ status:{ tell:["Fresh paint, custom leather, and a detailer on retainer.","Parked a new German sedan square in front of the hangar door.","The tail number matches the owner's initials."],
+          say:["I want the nicest panel on this field.","What is the newest thing out? I saw one at the show.","My hangar neighbor just redid his panel. Mine should be better."],
+          ask:{mission:"Trips to the lake house. And the guys at the club see it.", money:"Do it right. I am not shopping on price.", time:"There is a fly-in next month. I want it on the ramp for that."} },
+ safety:{ tell:["Laminated checklists and tabbed logbooks.","Two child seats strapped in the back.","Current IFR charts on the glareshield, edges worn."],
+          say:["I fly hard IFR with my family aboard.","I want this done right and legal. Period.","Walk me through how you test it before I fly it."],
+          ask:{mission:"Real IFR, sometimes at night, with my kids in the back.", money:"I will pay what it takes to do it properly. Show me what I am paying for.", time:"Take the time it needs. I would rather wait than wonder."} },
+ tire:{   tell:["Three other shops' quotes folded in a shirt pocket.","Never shut the truck off while we talked.","The airplane is still tied down two airports over."],
+          say:["Just getting some numbers together.","What would something like this run, ballpark?","The shop across the field quoted me less."],
+          ask:{mission:"Oh, a little of everything. Still figuring that out.", money:"Depends. What is your best price?", time:"No rush. Whenever. I am not committing today."} }
+};
+var PROBES=[ {k:'mission',label:'THE FLYING',q:'What kind of flying do you do?'}, {k:'money',label:'THE BUDGET',q:'What are you looking to spend?'}, {k:'time',label:'THE TIMELINE',q:'When do you need it back?'} ];
+/* How many questions an owner will sit still for. A seasoned owner earns more of them. */
+function askLimit(cha){ return cha>=8?3:(cha>=5?2:1); }
+/* Stamp a lead with its hidden type and its clues once, when it hits the board,
+   so re-tapping the card can never reroll who they are. */
+function dressLead(b){ var known=customerPersonality(b.owner);
+  if(!b.ctype) b.ctype=known||pick(CUSTYPES).k;
+  if(known) b.ctype=known;
+  var cl=CLUES[b.ctype]||CLUES.budget;
+  if(!b.tell) b.tell=pick(cl.tell); if(!b.say) b.say=pick(cl.say);
+  return b; }
+/* The odds an owner walks on a quote. Under the ceiling they can still take your
+   number shopping when it sits right at their limit. Over it, the first balk can
+   be the last, and the further over you are the likelier that gets. */
+var WALK_SHOP={budget:0.20,status:0.05,safety:0.08,tire:0.35}, WALK_OVER={budget:0.30,status:0.10,safety:0.15,tire:0.50};
+function quoteWalkChance(k,ratio,o){ o=o||{}; if(o.tutorial) return 0; var m=o.loyal?0.5:1;
+  if(ratio>1) return clamp((WALK_OVER[k]||0.2)*m+(ratio-1)*1.5,0,0.95);
+  if(ratio<=0.93) return 0;
+  return ((ratio-0.93)/0.07)*(WALK_SHOP[k]||0.1)*m*(o.matched?0.6:1); }
+function ownerWalks(pj,why,ratio){ sBad();
+  var i=STATE.board.indexOf(pj._lead); if(i<0 && pj.boardIdx!=null) i=pj.boardIdx; if(i>=0 && i<STATE.board.length) STATE.board.splice(i,1);
+  dropInvite(pj.owner);
+  STATE._walk={owner:pj.owner,a:pj.a,j:pj.j,ctype:pj.ctype,why:why,over:Math.max(1,Math.round(((ratio||1)-1)*100))};
+  STATE.pendingJob=null; go('walked'); }
+var WALK_LINE={
+  budget:{over:"That is more than the airplane is worth to me. I will keep flying it as is.", shopped:"Let me think on it. I need to run the numbers at home.", pitch:""},
+  status:{over:"For that money I expected to be impressed. I was not.", shopped:"I will see what the big shop across the field says first.", pitch:""},
+  safety:{over:"I do not mind paying for it. I mind not seeing where it goes.", shopped:"I want a second opinion before I sign anything.", pitch:""},
+  tire:{over:"Yeah, that is what I figured. Thanks for the number.", shopped:"Appreciate it. I have two more shops to call.", pitch:"Anyway. I should get going."} };
+SCREENS.walked=function(){
+  var w=STATE._walk; if(!w){ go('floor'); return {html:'',actions:[]}; }
+  var ct=ctype(w.ctype), line=(WALK_LINE[w.ctype]||WALK_LINE.budget)[w.why]||'';
+  var lesson = w.why==='over' ? 'Your number landed about '+w.over+'% past what they would stand for. Trim a line, or warm them up more before you quote.'
+             : w.why==='shopped' ? 'The quote was under their limit, but only just. A number at the edge gets shopped around. Leave a little room, or read them right first.'
+             : 'The pitch missed, and this one was never close to buying. Not every lead is worth the hour.';
+  return { html:'<h2 class="scrn">THEY WALKED</h2>'
+     +'<div class="panel" style="text-align:center"><div style="max-width:150px;margin:0 auto;opacity:.75">'+planeSVG(w.a)+'</div><div class="nm pix" style="font-size:9px;color:var(--beacon);margin-top:8px">'+w.owner.toUpperCase()+' TAXIED OUT</div>'
+     +(line?'<div class="reason" style="margin-top:8px">\u201C'+line+'\u201D</div>':'')+'</div>'
+     +'<div class="panel"><div class="ledger"><span>Who they were</span><b style="color:var(--amber)">'+ct.name+'</b></div><div class="note" style="text-align:left;margin-top:8px">'+lesson+'</div></div>',
+    actions:[ {label:'BACK TO THE FLOOR \u25BA', cls:'btn-go', on:function(){ STATE._walk=null; go('floor'); }} ] };
+};
 var APPROACHES=[
  {k:'rapport', label:'TALK SHOP', ds:'Hangar talk and flying stories. Earn their trust.'},
  {k:'safety', label:'LEAD WITH SAFETY', ds:'Make the case for doing it right and IFR-legal.'},
@@ -689,23 +771,29 @@ var APPROACHES=[
 ];
 SCREENS.meet=function(){
   var pj=STATE.pendingJob, ct=ctype(pj.ctype), j=JOBS[pj.j], a=AIRCRAFT[pj.a], cha=STATE.charisma||3;
-  /* A returning customer is an open book. A cold walk-in is a read: you get the
-     blurb, and only a seasoned owner (charisma 5+) gets a gut call on top. */
-  var revealed = pj.known || cha>=5;
-  var whoLine = pj.known ? ct.name : 'New walk-in';
-  var readLine = pj.known ? 'Your read: '+ct.hint
-    : (cha>=5 ? 'Your gut: '+ct.hint : 'Your read: nothing yet. Listen to how they talk about the airplane and the money.');
+  /* A returning customer is an open book. A cold walk-in is a read: a ramp tell,
+     an opening line, and as many questions as your charisma buys you. */
+  var cl=CLUES[pj.ctype]||CLUES.budget; if(!pj.asked) pj.asked=[];
+  var limit=askLimit(cha), left=Math.max(0,limit-pj.asked.length);
+  var clues='';
+  if(pj.known){ clues='<div class="note" style="text-align:left;margin-top:8px">Your read: '+ct.hint+'</div>'; }
+  else {
+    clues='<div class="cluelist"><div class="clue"><b>ON THE RAMP</b>'+(pj.tell||cl.tell[0])+'</div><div class="clue"><b>FIRST WORDS</b>\u201C'+(pj.say||cl.say[0])+'\u201D</div>'
+      +pj.asked.map(function(k){ var p=PROBES.filter(function(x){ return x.k===k; })[0]; return '<div class="clue" style="border-color:var(--amber)"><b style="color:var(--amber)">'+p.q.toUpperCase()+'</b>\u201C'+cl.ask[k]+'\u201D</div>'; }).join('')+'</div>';
+  }
   var card='<div class="panel"><div class="nm pix" style="font-size:9px;color:var(--amber)">'+pj.owner+(pj.known?' <span class="spectag" style="color:var(--scope)">RETURNING</span>':'')+'</div>'
-    +'<div class="ds" style="margin-top:4px">'+whoLine+' \u2022 '+a.name+'</div>'
-    +'<div class="reason" style="margin-top:8px">\u201C'+ct.blurb+'\u201D</div>'
-    +'<div class="ds" style="margin-top:8px;opacity:.85">They want: <b style="color:var(--ink)">'+j.name+'</b></div>'
-    +'<div class="note" style="text-align:left;margin-top:8px">'+readLine+'</div></div>';
+    +'<div class="ds" style="margin-top:4px">'+(pj.known?ct.name:'New walk-in')+' \u2022 '+a.name+' \u2022 wants '+j.name+'</div>'+clues+'</div>';
+  var probes='';
+  if(!pj.known){ probes='<div class="segwrap" style="margin-top:4px"><div class="seglab">ASK ABOUT ('+left+' question'+(left===1?'':'s')+' left)</div><div class="segrow">'
+     +PROBES.map(function(p){ var used=pj.asked.indexOf(p.k)>=0; return '<button class="seg'+(used?' on':'')+'" data-probe="'+p.k+'"'+((used||left<=0)?' disabled style="opacity:.5"':'')+'>'+p.label+'</button>'; }).join('')+'</div></div>'; }
   var btns=APPROACHES.map(function(ap){ return '<button class="opt" data-ap="'+ap.k+'"><span class="t">'+ap.label+'</span><span class="sml">'+ap.ds+'</span></button>'; }).join('');
-  return { html:tutorialBanner('meet')+'<h2 class="scrn">MEET THE CUSTOMER</h2>'+card+'<div class="sub">Your charisma '+pips(cha)+' &nbsp; Pick your approach.</div>'+btns,
+  return { html:tutorialBanner('meet')+'<h2 class="scrn">MEET THE CUSTOMER</h2>'+card+probes+'<div class="sub" style="margin-top:12px">Your charisma '+pips(cha)+' &nbsp; Pick your approach.</div>'+btns,
     actions:[ {label:'WALK AWAY', on:function(){ go('floor'); }} ],
-    init:function(){ document.querySelectorAll('.opt[data-ap]').forEach(function(el){ el.onclick=function(){ var ap=el.dataset.ap, match=(ap===ct.val);
+    init:function(){
+      document.querySelectorAll('button[data-probe]').forEach(function(el){ if(el.disabled) return; el.onclick=function(){ if(pj.asked.length>=limit) return; pj.asked.push(el.dataset.probe); sTab(); go('meet'); }; });
+      document.querySelectorAll('.opt[data-ap]').forEach(function(el){ el.onclick=function(){ var ap=el.dataset.ap, match=(ap===ct.val);
         /* A badly pitched cold tire-kicker can simply leave. */
-        if(!match && !pj.known && ct.k==='tire' && Math.random()<0.35){ sBad(); toast(pj.owner+' drifted off mid-pitch. Some of them were never buying.'); if(pj.boardIdx!=null) STATE.board.splice(pj.boardIdx,1); dropInvite(pj.owner); STATE.pendingJob=null; go('floor'); return; }
+        if(!match && !pj.known && ct.k==='tire' && !tutorialActive() && Math.random()<0.35){ ownerWalks(pj,'pitch',1); return; }
         var interest=clamp(26+(match?34:8)+Math.round(cha*4)+Math.round(Math.random()*8)+(STATE.warm||0),0,100); STATE.warm=0;
         pj.interest=interest; pj.matched=match; pj.qsel=null; pj.balks=0;
         if(match) sGood(); else sBlip();
@@ -733,14 +821,24 @@ SCREENS.quote=function(){
      rate genuinely eats into what the customer will stand for. */
   var ceiling=Math.round(baseNoRate*ct.tol*(1+(pj.interest||40)/200)*(1+cha*0.01));
   var ratio=total/ceiling;
-  var mood=ratio<=0.80?{c:'var(--scope)',t:'An easy yes. Maybe too easy.'}:(ratio<=0.97?{c:'var(--scope)',t:'They like the number.'}:(ratio<=1.06?{c:'var(--amber)',t:'Around their limit. Could go either way.'}:{c:'var(--beacon)',t:'That is over their budget.'}));
+  /* Read them right and you can read the room. Miss, and the middle of the
+     range goes dark: you only find out when the number is badly off. */
+  var readOK=pj.known||pj.matched;
+  var mood=ratio>1.06?{c:'var(--beacon)',t:'That is over their budget.'}
+    :(!readOK && ratio>0.80)?{c:'var(--muted)',t:'Hard to read. You missed their wavelength, so you are guessing.'}
+    :ratio<=0.80?{c:'var(--scope)',t:'An easy yes. Maybe too easy.'}
+    :ratio<=0.93?{c:'var(--scope)',t:'They like the number.'}
+    :{c:'var(--amber)',t:'Right at their limit. They may balk, or shop it around.'};
+  var readChip=pj.known?'<span class="spectag" style="color:var(--scope)">'+ct.name.toUpperCase()+'</span>'
+    :(pj.matched?'<span class="spectag" style="color:var(--scope)">GOOD READ: '+ct.name.toUpperCase()+'</span>':'<span class="spectag" style="color:var(--caution)">MISREAD: TYPE UNKNOWN</span>');
+  var cRec=customerByName(pj.owner), loyal=!!(cRec && cRec.rel>=3);
   var warmth=Math.round((pj.interest||40)/10);
   var hrRate=Math.round(95*rateMult()), hrs=Math.max(1,Math.round(labor/hrRate));
   var gearLbl={budget:'their budget pick',standard:'standard line',premium:'premium upsell'}[pj.qsel.gear];
   var consLbl={lean:'lean estimate',standard:'standard',padded:'padded'}[pj.qsel.cons];
   function group(label,grp,opts,sel){ var b=opts.map(function(o){ var on=o.k===sel; return '<button class="seg'+(on?' on':'')+'" data-q="'+grp+'" data-v="'+o.k+'">'+o.label+'</button>'; }).join(''); return '<div class="segwrap"><div class="seglab">'+label+'</div><div class="segrow">'+b+'</div></div>'; }
   var html=tutorialBanner('quote')+'<h2 class="scrn">BUILD THE QUOTE</h2>'
-   +'<div class="panel"><div class="nm pix" style="font-size:8px;color:var(--amber)">'+pj.owner+' \u2022 '+JOBS[pj.j].name+'</div><div class="sub" style="margin-top:6px">Customer warmth '+pips(warmth)+'</div></div>';
+   +'<div class="panel"><div class="nm pix" style="font-size:8px;color:var(--amber)">'+pj.owner+' \u2022 '+JOBS[pj.j].name+'</div><div class="row2" style="margin-top:6px">'+readChip+'</div><div class="sub" style="margin-top:6px">Customer warmth '+pips(warmth)+'</div></div>';
   if(oem) html+=group('Avionics line ('+OEMS[oem].name+(dt>0?', '+TIER_NAME[dt]:', not your dealer yet')+')','gear',[{k:'budget',label:'BUDGET'},{k:'standard',label:'STANDARD'},{k:'premium',label:'PREMIUM'}],pj.qsel.gear);
   html+=group('Consumables estimate','cons',[{k:'lean',label:'LEAN'},{k:'standard',label:'STANDARD'},{k:'padded',label:'PADDED'}],pj.qsel.cons);
   html+='<div class="panel" style="margin-top:10px">'
@@ -753,7 +851,9 @@ SCREENS.quote=function(){
    +'<div class="sub" style="margin-top:8px;color:'+mood.c+'">'+mood.t+'</div>';
   return { html:html,
     actions:[ {label:'WALK AWAY', on:function(){ go('floor'); }}, {label:'SEND QUOTE \u25BA', cls:'btn-go', on:function(){
-        if(total<=ceiling){ pj.quote={total:total,parts:cons,cogs:gearCost+consCost,kickback:kickback,gear:pj.qsel.gear,oem:oem};
+        var wc=quoteWalkChance(pj.ctype,ratio,{matched:pj.matched,loyal:loyal,tutorial:tutorialActive()});
+        if(total<=ceiling && Math.random()<wc){ ownerWalks(pj,'shopped',ratio); return; }
+        if(total<=ceiling){ pj.quote={total:total,parts:cons,cogs:gearCost+consCost,kickback:kickback,gear:pj.qsel.gear,cons:pj.qsel.cons,oem:oem};
           var pf=0; if(ratio<=0.85) pf+=0.5; else if(ratio>=0.99) pf-=0.2;
           if(STATE.rate===0) pf+=0.35; else if(STATE.rate===2) pf-=0.15;
           if(pj.ctype==='budget'){ if(pj.qsel.gear==='premium') pf-=1; else if(pj.qsel.gear==='budget') pf+=0.5; if(pj.qsel.cons==='padded') pf-=0.5; }
@@ -765,9 +865,9 @@ SCREENS.quote=function(){
         else {
           /* An over-budget send costs you the room. One balk sours them; two and they walk. */
           pj.balks=(pj.balks||0)+1;
-          if(pj.balks>=2 || (pj.ctype==='tire' && Math.random()<0.5)){ sBad(); toast(pj.owner+' walked. The number never came down to earth.'); if(pj.boardIdx!=null) STATE.board.splice(pj.boardIdx,1); dropInvite(pj.owner); STATE.pendingJob=null; go('floor'); return; }
+          if(pj.balks>=2 || Math.random()<wc){ ownerWalks(pj,'over',ratio); return; }
           pj.interest=Math.max(0,(pj.interest||40)-12);
-          sBad(); toast('They balked at the price. One more number like that and they walk.'); go('quote'); } }} ],
+          sBad(); toast(ratio<=1.08?'\u201CThat is a little more than I figured.\u201D\nClose. One more miss and they walk.':'\u201CNot even close.\u201D\nWell over. One more miss and they walk.'); go('quote'); } }} ],
     init:function(){ document.querySelectorAll('button[data-q]').forEach(function(el){ el.onclick=function(){ pj.qsel[el.dataset.q]=el.dataset.v; sTab(); go('quote'); }; }); } };
 };
 /* ---- Outbound: go drum up business (warm the pipeline) ---- */
@@ -777,12 +877,12 @@ SCREENS.hustle=function(){
   var card='<div class="panel"><div class="nm pix" style="font-size:9px;color:var(--amber)">DRUM UP BUSINESS</div><div class="ds" style="margin-top:6px">Go find the work. A warm customer is easier to close and more open to the premium panel, where your kickback lives.</div><div class="sub" style="margin-top:8px">Your charisma '+pips(cha)+'</div>'+warmNote+'</div>';
   function opt(k,title,cost,ds,dis){ return '<button class="opt" data-hus="'+k+'"'+(dis?' disabled':'')+'><span class="t">'+title+' &nbsp;'+cost+'</span><span class="sml">'+ds+'</span></button>'; }
   var html='<h2 class="scrn">GET WORK</h2>'+card
-   +opt('ramp','WORK THE RAMP', canRamp?'<span class="pay" style="color:var(--scope)">free</span>':'<span class="pay" style="color:var(--muted)">done</span>', canRamp?'Chat up owners on the field. Charisma carries it.':'You already worked the ramp this shift. Run a shift, then come back.', !canRamp)
+   +opt('ramp','WORK THE RAMP', canRamp?'<span class="pay" style="color:var(--scope)">free</span>':'<span class="pay" style="color:var(--muted)">done</span>', canRamp?'Chat up owners on the field. Charisma carries it.':'You already worked the ramp this shift. Run the week, then come back.', !canRamp)
    +opt('flyin','FLY-IN BOOTH','<span class="pay">'+money(1800)+'</span>','Set up at a regional fly-in. Reach and name, two warm leads.', false)
    +opt('ad','LOCAL AD SPEND','<span class="pay">'+money(1200)+'</span>','Run ads and sponsor the club. Warms the next board of prospects.', false);
   return { html:html, actions:[ {label:'BACK', on:function(){ go('shop'); }} ],
     init:function(){ document.querySelectorAll('.opt[data-hus]').forEach(function(el){ if(el.disabled) return; el.onclick=function(){ var k=el.dataset.hus; sTab(); var msg;
-        if(k==='ramp'){ STATE.lastHustle=STATE.week; if(Math.random()< clamp(0.40+cha*0.05,0,0.92)){ STATE.warm=Math.max(STATE.warm||0,22); sGood(); msg='You worked the line and a King Air owner likes your story. Your next customer comes in warm.'; } else { sBlip(); msg='Slow day on the ramp. A few hellos, no real bites. Run a shift and try again.'; } }
+        if(k==='ramp'){ STATE.lastHustle=STATE.week; if(Math.random()< clamp(0.40+cha*0.05,0,0.92)){ STATE.warm=Math.max(STATE.warm||0,22); sGood(); msg='You worked the line and a King Air owner likes your story. Your next customer comes in warm.'; } else { sBlip(); msg='Slow day on the ramp. A few hellos, no real bites. Run the week and try again.'; } }
         else if(k==='flyin'){ if(STATE.cash<1800){ toast('Need '+money(1800)+'.'); return; } STATE.cash-=1800; STATE.warm=Math.max(STATE.warm||0,30); STATE.rep+=2; STATE.aeaRep+=1; sCash(); msg='The booth paid off. Owners took your card and the field knows your name. A strong warm lead is in hand. +2 rep.'; }
         else { if(STATE.cash<1200){ toast('Need '+money(1200)+'.'); return; } STATE.cash-=1200; STATE.warm=Math.max(STATE.warm||0,16); STATE.hotBoard=true; STATE.boardWeek=0; STATE.rep+=1; sCash(); msg='Ads are out and the club is talking. Better-fit prospects on the board next, and a warmer reception. +1 rep.'; }
         STATE._hustle=msg; renderHUD(); go('hustleResult'); }; }); } };
@@ -823,7 +923,7 @@ SCREENS.book=function(){
       var good=ji.filter(function(j){ return fitFor(a,j)!=='dead'; });
       var j=good.length?pickBiasedJob(good):pickBiasedJob(ji);
       STATE.cash-=500; c.lastInvite=STATE.week;
-      var lead={a:a,j:j,fit:fitFor(a,j),owner:c.name};
+      var lead=dressLead({a:a,j:j,fit:fitFor(a,j),owner:c.name});
       STATE.invites=(STATE.invites||[]); STATE.invites.push(lead);
       if(boardFresh()) STATE.board.push(lead);
       sGood(); renderHUD(); toast(c.name+' is bringing the '+(AIRCRAFT[a]?AIRCRAFT[a].name:'airplane')+' in. They are on your board.'); go('book'); }; }); } };
@@ -892,10 +992,21 @@ SCREENS.floor=function(){
     var dots=''; for(var k=0;k<bay.shiftsNeed;k++) dots+='<span class="d '+(k<bay.shiftsDone?'done':'')+'"></span>';
     var crewn=bay.crew.map(function(ci){ return STATE.crew[ci].name; }).join(', ')||'no crew';
     return '<div class="card '+(ready?'bay-ready':'')+'" data-bay="'+i+'"><div class="ico">'+planeSVG(bay.job.a)+'</div><div class="body"><div class="baynum">BAY '+(i+1)+' \u2022 '+a.name+'</div><div class="nm">'+j.name+'</div>'
-      +'<div class="ds">'+crewn+(ready?'':' \u2022 '+bay.shiftsDone+'/'+bay.shiftsNeed+' shifts')+'</div>'
+      +'<div class="ds">'+crewn+(ready?'':' \u2022 '+bay.shiftsDone+'/'+bay.shiftsNeed+' shifts')+((bay.rush||0)>0?' \u2022 <span style="color:var(--caution)">rushed</span>':'')+'</div>'
       + (ready?'<div class="row2"><span class="badge b-amazing">READY TO DELIVER</span></div>':'<div class="dots">'+dots+'</div><div class="qmeter"><div style="width:'+comp+'%"></div></div>')+'</div></div>';
   }).join('');
   var canRun=STATE.bays.some(function(b){ return b.job && b.crew.length && b.shiftsDone<b.shiftsNeed; });
+  /* The weekly call: how hard do we run the floor? It sticks until you change it. */
+  if(tutorialActive()) STATE.pace='steady';
+  var P=PACES[STATE.pace]||PACES.steady, paceHTML='';
+  if(canRun && !tutorialActive()){
+    var worn=STATE.crew.some(function(c){ return c.bay!==null && (c.power||100)<=40; });
+    var otCost=overtimeCost();
+    paceHTML='<div class="segwrap"><div class="seglab">THIS WEEK\u2019S PACE</div><div class="segrow">'
+      +PACE_ORDER.map(function(k){ var p=PACES[k]; return '<button class="seg'+(k===STATE.pace?' on':'')+'" data-pace="'+k+'">'+p.label+'<span class="sm">'+p.tag+'</span></button>'; }).join('')+'</div>'
+      +'<div class="note" style="text-align:left;margin-top:8px;color:'+P.col+'">'+P.ds+(STATE.pace==='overtime'?' About '+money(otCost)+' in overtime pay on the next invoice.':'')+'</div>'
+      +(worn?'<div class="note" style="text-align:left;margin-top:4px;color:var(--caution)">The crew on the bays is worn down. Fatigue is already cutting their work.</div>':'')+'</div>';
+  }
   var tip=pickChiefTip(STATE);
   var chiefChip = tip ? '<button class="chief-chip" style="width:100%;min-height:48px;display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0;padding:8px 12px;background:#16202b;border:2px solid var(--amber);border-radius:8px;box-shadow:0 0 0 2px rgba(255,176,40,.18)">'+chiefSprite(34)+'<span style="display:flex;flex-direction:column"><span class="pix" style="font-size:8px;color:var(--amber)">CHIEF</span><span class="ds" style="margin-top:2px">'+tip.short+'</span></span><span class="pix" style="margin-left:auto;font-size:8px;color:var(--amber)">\u25ba</span></button>' : '';
 
@@ -903,9 +1014,10 @@ SCREENS.floor=function(){
       + hangarScene()
       + chiefChip
       +'<div class="panel"><div class="row2" style="margin-top:0"><span class="eratag">ERA '+STATE.era+': '+ERAS[STATE.era].name+'</span>'+ (STATE.passive>0?'<span class="eratag" style="color:var(--scope)">+'+money(STATE.passive)+'/job</span>':'') + (hasPremier()?'<span class="eratag" style="color:var(--amber)">PREMIER</span>':'')+'</div><div class="note" style="text-align:left;margin-top:8px;color:'+season().sun+'">'+season().tag+'</div><div class="note" style="text-align:left;margin-top:6px">'+standing+'</div></div>'
-      + bays,
-    actions:[ {label:'RUN A SHIFT', cls:'btn-go', disabled:!canRun, on:runShift} ],
+      + bays + paceHTML,
+    actions:[ {label:'RUN THE WEEK \u25BA', cls:'btn-go', disabled:!canRun, on:runShift} ],
     init:function(){
+      document.querySelectorAll('button[data-pace]').forEach(function(el){ el.onclick=function(){ STATE.pace=el.dataset.pace; sTab(); go('floor'); }; });
       document.querySelectorAll('.card[data-fill]').forEach(function(el){ el.onclick=function(){ sTab(); STATE.fillBay=+el.dataset.fill; if(!boardFresh()) newBoard(); go('board'); }; });
       document.querySelectorAll('.card[data-bay]').forEach(function(el){ el.onclick=function(){ var i=+el.dataset.bay, bay=STATE.bays[i]; sTab(); if(bay.shiftsDone>=bay.shiftsNeed){ STATE.deliverQueue=[i]; startDelivery(); } else { STATE.detailBay=i; go('baydetail'); } }; });
       var chip=document.querySelector('.chief-chip'); if(chip) chip.onclick=function(){ sTab(); go('chief'); };
@@ -936,13 +1048,14 @@ SCREENS.board=function(){
     var persChip=knownP?'<span class="spectag">'+( pmap[knownP]||knownP.toUpperCase() )+'</span> <span class="spectag" style="color:var(--scope)">RETURNING</span>':'';
     return '<div class="card" data-i="'+i+'"><div class="ico">'+planeSVG(b.a)+'</div><div class="body"><div class="nm">'+j.name+'</div><div class="ds">'+a.name+' \u2022 for '+b.owner+'</div>'
       +(persChip?'<div class="row2" style="margin-top:4px">'+persChip+'</div>':'')
+      +(!knownP&&b.tell?'<div class="ds" style="color:var(--sky)">On the ramp: '+b.tell+'</div>':'')
       +'<div class="ds" style="opacity:.7">'+specName(JOB_SPEC[b.j])+' work</div>'
       +'<div class="row2"><span class="badge b-'+b.fit+'">'+b.fit.toUpperCase()+' FIT</span>'+ (j.credReq>0?'<span class="cred '+credCls(j.credReq)+'">'+credName(j.credReq).toUpperCase()+'</span>':'') +'<span class="pay">~'+money(previewPay(b.a,b.j,b.fit))+'</span></div>'
       +'<div class="reason">'+FITWHY[b.fit]+'</div></div></div>'; }).join('');
-  if(!STATE.board.length) cards='<div class="panel"><div class="note" style="text-align:left">The week’s prospects are spoken for. Run a shift and check the board again, or go drum up business.</div></div>';
+  if(!STATE.board.length) cards='<div class="panel"><div class="note" style="text-align:left">The week’s prospects are spoken for. Run the week and check the board again, or go drum up business.</div></div>';
   return { html:tutorialBanner('board')+'<h2 class="scrn">JOB BOARD</h2><div class="sub">Loading Bay '+(STATE.fillBay+1)+'. Watch the fit.</div>'+cards,
     actions:[ {label:'BACK', on:function(){ go('floor'); }} ],
-    init:function(){ document.querySelectorAll('.card[data-i]').forEach(function(el){ el.onclick=function(){ sTab(); var b=STATE.board[+el.dataset.i]; var known=customerPersonality(b.owner); STATE.pendingJob={a:b.a,j:b.j,fit:b.fit,owner:b.owner,ctype:known||pick(CUSTYPES).k,known:!!known,boardIdx:+el.dataset.i}; STATE.sel=[]; STATE.floorPlane=b.a; go('meet'); }; }); } };
+    init:function(){ document.querySelectorAll('.card[data-i]').forEach(function(el){ el.onclick=function(){ sTab(); var b=STATE.board[+el.dataset.i]; var known=customerPersonality(b.owner); STATE.pendingJob={_lead:b,a:b.a,j:b.j,fit:b.fit,owner:b.owner,ctype:known||b.ctype||pick(CUSTYPES).k,tell:b.tell,say:b.say,known:!!known,boardIdx:+el.dataset.i}; STATE.sel=[]; STATE.floorPlane=b.a; go('meet'); }; }); } };
 };
 
 SCREENS.assign=function(){
@@ -986,48 +1099,75 @@ SCREENS.baydetail=function(){
       + (sr>0?'<div class="sub" style="margin-top:6px;color:var(--scope)">'+specName(sk)+' specialty: '+SPEC_RANK[sr]+' (+'+(sr*3)+'% build quality)</div>':'')
       +'<div class="dots" style="justify-content:center">'+dots+'</div>'
       + barRowStatic(bay.bars,'work','WORKMANSHIP','f-work','l-work')+barRowStatic(bay.bars,'diag','DIAGNOSTICS','f-diag','l-diag')+barRowStatic(bay.bars,'comp','COMPLIANCE','f-comp','l-comp')+barRowStatic(bay.bars,'fin','FINISH','f-fin','l-fin')
-      +'<div class="tokens">OVERTIME '+toks+'</div></div>',
-    actions:[ {label:'BACK', on:function(){ go('floor'); }}, {label:'OVERTIME', cls:'btn-amber', disabled:STATE.tokens<=0, on:function(){ go('overtime'); }} ],
+      +'<div class="tokens">FOCUS '+toks+'</div></div>',
+    actions:[ {label:'BACK', on:function(){ go('floor'); }}, {label:'USE FOCUS', cls:'btn-amber', disabled:STATE.tokens<=0, on:function(){ go('overtime'); }} ],
     init:initFills };
 };
 SCREENS.overtime=function(){
   var b=function(k,label,lcls){ return '<button class="opt" data-ot="'+k+'"><span class="'+lcls+' pix" style="font-size:9px">'+label+'</span> &nbsp; push this hard on Bay '+(STATE.detailBay+1)+'</button>'; };
-  return { html:'<h2 class="scrn">CALL OVERTIME</h2><div class="sub">Burn a token, slam one area forward. Tires the crew a little.</div>'
+  return { html:'<h2 class="scrn">FOCUS THE CREW</h2><div class="sub">Spend a focus token and the whole bay leans on one area. You earn tokens with hit deliveries.</div>'
       + b('work','WORKMANSHIP','l-work')+b('diag','DIAGNOSTICS','l-diag')+b('comp','COMPLIANCE','l-comp')+b('fin','FINISH','l-fin'),
     actions:[ {label:'NEVER MIND', on:function(){ go('baydetail'); }} ],
-    init:function(){ document.querySelectorAll('.opt[data-ot]').forEach(function(el){ el.onclick=function(){ var k=el.dataset.ot, bay=STATE.bays[STATE.detailBay]; bay.bars[k]+=110; STATE.tokens--; bay.crew.forEach(function(ci){ STATE.crew[ci].power=clamp(STATE.crew[ci].power-15,15,100); }); STATE.culture=clamp(STATE.culture-1,cultureFloor(),100); sOver(); toast('Overtime on Bay '+(STATE.detailBay+1)+'.'); go('baydetail'); }; }); } };
+    init:function(){ document.querySelectorAll('.opt[data-ot]').forEach(function(el){ el.onclick=function(){ var k=el.dataset.ot, bay=STATE.bays[STATE.detailBay]; bay.bars[k]+=110; STATE.tokens--; sOver(); toast('Focus spent on Bay '+(STATE.detailBay+1)+'.'); go('baydetail'); }; }); } };
 };
 
 /* ---- the work day ---- */
 function gainFor(c,mult){ var pf=0.55+0.45*((c.power||100)/100); var tool=STATE.auths.tooling?1.08:1;
   var cw=STATE.courses.wiring?1.10:1, cc=STATE.courses.compliance?1.10:1;
   return { work:(c.wiring*3+c.integ*1.4)*mult*pf*tool*cw, diag:(c.trouble*3+c.wiring*0.5)*mult*pf*tool, comp:(c.paper*3+c.integ*0.5)*mult*pf*tool*cc, fin:(c.integ*3+c.wiring*0.5)*mult*pf*tool }; }
-function gainXP(c,job){ var w=job.w, tot=w.work+w.diag+w.comp+w.fin, base=0.40, map={work:'wiring',diag:'trouble',comp:'paper',fin:'integ'}, lbl={wiring:'Wiring',trouble:'Troubleshooting',paper:'Paperwork',integ:'Integration'};
+function gainXP(c,job,f){ var w=job.w, tot=w.work+w.diag+w.comp+w.fin, base=0.40*(f==null?1:f), map={work:'wiring',diag:'trouble',comp:'paper',fin:'integ'}, lbl={wiring:'Wiring',trouble:'Troubleshooting',paper:'Paperwork',integ:'Integration'};
   ['work','diag','comp','fin'].forEach(function(dim){ var k=map[dim], b4=Math.floor(c[k]); c[k]=Math.min(10, c[k]+ base*(w[dim]/tot)); if(Math.floor(c[k])>b4){ STATE._otj=(STATE._otj||[]); STATE._otj.push(c.name+' leveled up '+lbl[k]); } });
   c.lastTrain=STATE.week; }
+/* The weekly pace call. Steady is the book. Push buys schedule by skipping
+   steps. Overtime buys schedule with hours, paid at a premium and paid again in
+   fatigue. Nothing here is random: the pace you pick is the risk you carry. */
+var PACE_ORDER=['steady','push','overtime'];
+var PACES={
+  steady:{label:'STEADY', tag:'by the book', sched:1, q:1.0, tire:12, xp:1.0, study:6, hf:0, col:'var(--scope)',
+    ds:'One shift per bay, every step done. The crew learns the most at this pace.'},
+  push:{label:'PUSH', tag:'2x speed', sched:2, q:0.8, tire:17, xp:0.6, study:3, hf:0.45, col:'var(--caution)',
+    ds:'Two shifts of schedule in one week by skipping steps. Thinner work, a judgment call or two, and a real comeback risk.'},
+  overtime:{label:'OVERTIME', tag:'2x, paid', sched:2, q:1.0, tire:30, xp:1.3, study:2, hf:0.25, culture:-1.5, col:'var(--amber)',
+    ds:'Two full shifts on long hours. Nothing skipped, but the crew pays for it in fatigue and the culture wears.'}
+};
+function workingCrew(){ var r=[]; STATE.bays.forEach(function(bay){ if(bay.job && bay.crew.length && bay.shiftsDone<bay.shiftsNeed) bay.crew.forEach(function(ci){ if(r.indexOf(ci)<0) r.push(ci); }); }); return r; }
+/* Overtime is the extra hours at a premium, for everyone on an open bay. */
+function overtimeCost(){ var t=0; workingCrew().forEach(function(ci){ t+=Math.round((STATE.crew[ci].wage||0)/4*0.75); }); return t; }
 function runShift(){
-  var advanced=false, nudged=null;
+  var advanced=false, nudged=null, pk=PACES[STATE.pace]?STATE.pace:'steady', P=PACES[pk];
+  if(pk==='overtime') STATE.pendingOT=(STATE.pendingOT||0)+overtimeCost();
   STATE.bays.forEach(function(bay){ if(bay.job && bay.crew.length && bay.shiftsDone<bay.shiftsNeed){
     var bestCred=Math.max.apply(null,bay.crew.map(function(ci){ return STATE.crew[ci].cred; }));
     var credPen=bestCred<(JOBS[bay.job.j].credReq||0)?0.7:1; var mult=FITMULT[bay.job.fit]*credPen*specEdge(bay.job.j);
     var oem=JOB_OEM[bay.job.j]; if(oem && bay.crew.some(function(ci){ return STATE.crew[ci].oemCerts&&STATE.crew[ci].oemCerts[oem]; })) mult*=1.12;
     if(STATE.courses.pitot && (bay.job.j==='cert'||bay.job.j==='xpdr')) mult*=1.08;
     if(STATE.courses.cyber && (bay.job.j==='datalink'||bay.job.j==='traffic')) mult*=1.08;
-    bay.crew.forEach(function(ci){ var c=STATE.crew[ci], g=gainFor(c,mult), j=0.9+Math.random()*0.2; bay.bars.work+=g.work*j; bay.bars.diag+=g.diag*j; bay.bars.comp+=g.comp*j; bay.bars.fin+=g.fin*j; c.power=clamp((c.power||100)-12,15,100); gainXP(c,JOBS[bay.job.j]); });
-    bay.shiftsDone++; advanced=true;
+    var n=Math.min(P.sched, bay.shiftsNeed-bay.shiftsDone), amt=n*P.q;
+    bay.crew.forEach(function(ci){ var c=STATE.crew[ci], g=gainFor(c,mult), j=0.9+Math.random()*0.2; bay.bars.work+=g.work*j*amt; bay.bars.diag+=g.diag*j*amt; bay.bars.comp+=g.comp*j*amt; bay.bars.fin+=g.fin*j*amt; c.power=clamp((c.power||100)-P.tire,15,100); gainXP(c,JOBS[bay.job.j],P.xp);
+      /* Study toward the next credential. Working beside a more senior tech is
+         how the trade is actually passed down. */
+      var mentor=bay.crew.some(function(o){ return o!==ci && STATE.crew[o].cred>c.cred; });
+      var before=c.study||0; addStudy(c, P.study+(mentor?4:0));
+      if(mentor && c.cred<3 && !STATE._mentorSeen){ STATE._mentorSeen=true; STATE._otj=(STATE._otj||[]); STATE._otj.push(c.name+' is learning beside a senior tech'); }
+      if(before<100 && (c.study||0)>=100 && !skillReady(c) && c.cred<3){ STATE._otj=(STATE._otj||[]); STATE._otj.push(c.name+' finished the book work for '+credName(c.cred+1)); } });
+    bay.shiftsDone+=n; advanced=true;
+    if(pk==='push') bay.rush=(bay.rush||0)+n; else if(pk==='overtime') bay.ot=(bay.ot||0)+n;
   }});
   if(!advanced){ toast('Staff a bay with a job first.'); return; }
+  if(P.culture) STATE.culture=clamp(STATE.culture+P.culture, cultureFloor(), 100);
   /* Techs off the bay catch their breath while the shop runs. */
   STATE.crew.forEach(function(c){ if(c.bay===null) c.power=clamp((c.power||100)+15,15,100); });
   var overworked=0; STATE.crew.forEach(function(c){ if(c.bay!==null && (c.power||100)<=40) overworked++; });
   if(overworked>0) STATE.culture=clamp(STATE.culture - overworked*0.7, cultureFloor(), 100);
-  STATE.crew.forEach(function(c){ if(canCertify(c) && (c.elig||0) < c.cred+1){ c.elig=c.cred+1; if(!nudged) nudged=c.name; } });
+  STATE.crew.forEach(function(c){ if(canCertify(c) && (c.elig||0) < c.cred+1){ c.elig=c.cred+1; if(!nudged) nudged=c.name; if(STATE._seenTips) delete STATE._seenTips.techReady; } });
   STATE.week++; tickDemandWave(STATE); sRatchet(); sPing(1); renderHUD();
-  if(nudged) toast(nudged+" is ready to certify.\nSee Training.");
-  if(STATE._otj && STATE._otj.length){ toast(STATE._otj.slice(0,2).join(' / ')); STATE._otj=[]; }
-  if(STATE.bays.some(function(b){ return b.job && b.shiftsDone<b.shiftsNeed; }) && Math.random()<0.30){
+  if(nudged) toast(nudged+" is ready to certify.\nSee Crew, Train.");
+  else if(STATE._otj && STATE._otj.length){ toast(STATE._otj.slice(0,2).join(' / ')); }
+  STATE._otj=[];
+  /* Judgment calls only show up when you chose to run hot. A steady week has none. */
+  if(P.hf && STATE.bays.some(function(b){ return b.job && b.shiftsDone<b.shiftsNeed; }) && Math.random()<P.hf){
     var hi=pickHFIndex(STATE);
-    STATE.hf=hi; STATE.hfResult=null;
+    STATE.hf=hi; STATE.hfResult=null; STATE._hfPace=pk;
     STATE.recentHF=(STATE.recentHF||[]); STATE.recentHF.push(hi); if(STATE.recentHF.length>4) STATE.recentHF.shift();
     go('hf'); return;
   }
@@ -1041,14 +1181,16 @@ function runShift(){
   endShift();
 }
 function endShift(){
-  /* Random human-factors popups are a rejected pattern. Safety now lands as a
-     consequence of player choices (rushing, overtime, weak culture) and in the
-     reviews customers leave, not as a random interruption. */
+  /* Random human-factors popups are a rejected pattern. Judgment calls fire only
+     in a week the player chose to Push or run Overtime, and what they cost shows
+     up later as comebacks and reviews. */
   afterShiftEffects();
 }
 function afterShiftEffects(){
   STATE.deliverQueue=[]; STATE.bays.forEach(function(bay,i){ if(bay.job && bay.shiftsDone>=bay.shiftsNeed) STATE.deliverQueue.push(i); });
-  if(STATE.deliverQueue.length){ startDelivery(); } else { go('floor'); }
+  if(STATE.deliverQueue.length){ startDelivery(); return; }
+  if(checkComeback()) return;
+  go('floor');
 }
 
 /* ---- consequence calls ---- */
@@ -1077,8 +1219,8 @@ SCREENS.hf=function(){
   var answered=STATE.hfResult!==null && STATE.hfResult!==undefined;
   var toneColor=answered ? (STATE.hfResult.tone==='good'?'var(--scope)':STATE.hfResult.tone==='bad'?'var(--beacon)':'var(--amber)') : '';
   var html='<h2 class="scrn">ON THE FLOOR</h2>'
-    +'<div class="squawk-head"><div class="s1">JUDGMENT CALL</div><div class="s2">'+beat.s+'</div></div>'
-    +'<div class="sub" style="margin-top:8px">'+(answered?'':'Your call. One choice, real stakes.')+'</div>';
+    +'<div class="squawk-head"><div class="s1">'+(STATE._hfPace==='overtime'?'OVERTIME WEEK':'PUSH WEEK')+': JUDGMENT CALL</div><div class="s2">'+beat.s+'</div></div>'
+    +'<div class="sub" style="margin-top:8px">'+(answered?'':'You ran the floor hot. This is where it shows up. Your call.')+'</div>';
   if(!answered){
     html+='<button class="opt" data-hf="safe">'+beat.safe.label+'</button>'
          +'<button class="opt" data-hf="risk">'+beat.risk.label+'</button>';
@@ -1093,15 +1235,73 @@ SCREENS.hf=function(){
           var risky=el.dataset.hf==='risk';
           var branch=risky ? HF[STATE.hf].risk : HF[STATE.hf].safe;
           STATE.hfResult=branch.run();
+          if(!risky){ var ipb=STATE.bays.filter(function(b){ return b.job && b.shiftsDone<b.shiftsNeed && b.shiftsDone>0; });
+            if(ipb.length){ var hb=ipb[0]; hb.shiftsDone-=1; if((hb.rush||0)>0) hb.rush-=1; STATE.hfResult={t:STATE.hfResult.t+' Doing it right gave back a shift of the schedule you were trying to buy.', tone:STATE.hfResult.tone}; } }
           /* Corner-cutting erodes the culture even when you get away with it.
              That is how a shop actually slides: one normalized deviation at a time. */
-          if(risky){ STATE.culture=clamp(STATE.culture-(STATE.hfResult.tone==='bad'?3:1),cultureFloor(),100); }
+          if(risky){ STATE.culture=clamp(STATE.culture-(STATE.hfResult.tone==='bad'?3:1),cultureFloor(),100); ipBays(function(b){ b.corners=(b.corners||0)+1; }); }
           if(STATE.hfResult.tone==='good') sGood(); else if(STATE.hfResult.tone==='bad') sBad();
           go('hf');
         };
       });
     }
   };
+};
+/* ---- comebacks: the work follows the airplane out the door ----
+   Every delivery leaves with a comeback risk built from how the job was actually
+   run: pushed weeks, cut corners, a tired crew, cheap parts, thin quality. A few
+   weeks later the airplane either stays gone or taxis back in with a squawk. */
+function comebackRisk(bay, sc){
+  var r=0.04, why=[], need=bay.shiftsNeed||4, q=(bay.job&&bay.job.quote)||{};
+  if((bay.rush||0)>0){ r+=0.40*Math.min(1,bay.rush/need); why.push('Pushed weeks on this job'); }
+  if((bay.corners||0)>0){ r+=0.08*bay.corners; why.push('A corner cut on the floor'); }
+  var pw=0; (bay.crew||[]).forEach(function(ci){ pw+=(STATE.crew[ci]?(STATE.crew[ci].power||100):100); }); pw=bay.crew&&bay.crew.length?pw/bay.crew.length:100;
+  if(pw<45){ r+=0.12; why.push('A worn-out crew closed it up'); }
+  if(q.oem && q.gear==='budget'){ r+=0.10; why.push('Budget-line box'); }
+  if(q.cons==='lean'){ r+=0.10; why.push('Lean on consumables'); }
+  var best=(bay.crew&&bay.crew.length)?Math.max.apply(null,bay.crew.map(function(ci){ return STATE.crew[ci]?STATE.crew[ci].cred:0; })):0;
+  if(bay.job && best<(JOBS[bay.job.j].credReq||0)){ r+=0.12; why.push('Crew worked above its credential'); }
+  if(sc){ if(sc.squawkOk===false){ r+=0.20; why.push('A squawk slipped past the bench'); }
+    if(sc.total<15){ r+=0.15; why.push('Thin quality at delivery'); } else if(sc.total>=24) r-=0.08; }
+  if(STATE.culture<45){ r+=0.10; why.push('Weak safety culture'); } else if(STATE.culture>=75) r-=0.03;
+  return {risk:clamp(r,0.02,0.85), why:why};
+}
+function comebackBand(r){ return r<0.12?{t:'LOW',c:'var(--scope)'}:(r<0.30?{t:'SOME',c:'var(--amber)'}:{t:'HIGH',c:'var(--beacon)'}); }
+function logComeback(bay, review, custId){
+  var cb=comebackRisk(bay, STATE.scores);
+  STATE.comebacks.push({owner:bay.owner, a:bay.job.a, j:bay.job.j, custId:custId, risk:cb.risk, why:cb.why, due:STATE.week+2+Math.floor(Math.random()*4), ticket:Math.max(0,STATE.lastPayout||0), review:review});
+}
+/* When a delivered job comes due it is settled once: it either held or it is back. */
+function checkComeback(){
+  var list=STATE.comebacks||[];
+  for(var i=0;i<list.length;i++){ if(list[i].due<=STATE.week){ var cb=list.splice(i,1)[0]; i--;
+      if(Math.random()<cb.risk){ STATE._cb=cb; go('comeback'); return true; } } }
+  return false;
+}
+function comebackHit(amt,label){ STATE._jobHit=(STATE._jobHit||0)+amt; STATE._jobHitLabel=label; }
+SCREENS.comeback=function(){
+  var cb=STATE._cb; if(!cb){ go('floor'); return {html:'',actions:[]}; }
+  var def=SQUAWKS[cb.j]||SQUAWKS.generic, ac=AIRCRAFT[cb.a]?AIRCRAFT[cb.a].name:'airplane';
+  var fixLo=clamp(Math.round(cb.ticket*0.12),400,3500), fixHi=clamp(Math.round(cb.ticket*0.25),900,8000), bill=clamp(Math.round(cb.ticket*0.06),300,1500);
+  var why=(cb.why&&cb.why.length?cb.why:['Sometimes a part just fails. This one was not on you.']).map(function(w){ return '<div class="note" style="text-align:left;margin-top:4px">\u2022 '+w+'</div>'; }).join('');
+  return { html:'<h2 class="scrn">COMEBACK</h2>'
+     +'<div class="squawk-head"><div class="s1">\u26A0 '+cb.owner.toUpperCase()+' IS BACK ON YOUR RAMP</div><div class="s2">The '+ac+' you delivered has a squawk. '+def.s+'</div></div>'
+     +'<div class="panel"><div class="nm pix" style="font-size:8px;color:var(--caution)">WHY IT CAME BACK</div>'+why+'</div>'
+     +'<button class="opt" data-cb="fix"><span class="t">STAND BEHIND IT</span><span class="sml">Free rework. You chase the squawk yourself. About '+money(fixLo)+' if you find it first try, '+money(fixHi)+' and a lost week if you do not.</span></button>'
+     +'<button class="opt" data-cb="bill"><span class="t">BILL THEM FOR THE FIX (+'+money(bill)+')</span><span class="sml">Call it a new problem. Their review drops and the field hears about it.</span></button>',
+    actions:[],
+    init:function(){ document.querySelectorAll('.opt[data-cb]').forEach(function(el){ el.onclick=function(){ sTab(); var c=STATE.customers[cb.custId]; STATE._cb=null;
+      if(el.dataset.cb==='bill'){
+        comebackHit(bill,'Comeback billed');
+        STATE.rep=Math.max(0,STATE.rep-3); if(c) c.rel=clamp(c.rel-1,0,4);
+        if(cb.review){ cb.review.stars=Math.max(1,cb.review.stars-2); cb.review.text='It came back with a squawk, and they charged me to fix their own work.'; cb.review.answered=false; STATE.starRating=starAvg(STATE.reviewsFeed); }
+        result(cb.owner+' paid the bill and said nothing. The review said plenty. -3 rep, and '+money(bill)+' lands on your next invoice.'); return; }
+      STATE.activeBay=null;
+      launchSquawk(def, function(ok){
+        if(ok){ comebackHit(-fixLo,'Comeback rework'); STATE.rep+=1; STATE.culture=clamp(STATE.culture+1,cultureFloor(),100);
+          result('Found it first try and made it right at no charge. '+cb.owner+' noticed. +1 rep. The '+money(fixLo)+' rework lands on your next invoice.'); }
+        else { comebackHit(-fixHi,'Comeback rework'); STATE.rep=Math.max(0,STATE.rep-1); STATE.week+=1; if(c) c.rel=clamp(c.rel-1,0,4);
+          result('Two tries and a week on the ramp to find it. You stood behind it, but '+cb.owner+' is rattled. -1 rep. The '+money(fixHi)+' rework lands on your next invoice.'); } }); }; }); } };
 };
 function score10(w,tgt){ return clamp(Math.round(w/(tgt||REVIEW_TARGET)*10),1,10); }
 function bayTarget(bay){ return REVIEW_TARGET*(((bay&&bay.shiftsNeed)||4)/4); }
@@ -1135,6 +1335,8 @@ function buildInvoice(parts){
   if((parts.hit||0)!==0) lines.push({label: parts.hitLabel||'Job hit', amt: parts.hit});
   /* Customer withheld part of the bill on a poor delivery */
   if((parts.withheld||0)>0) lines.push({label:'Withheld: poor delivery', amt: -parts.withheld});
+  /* Overtime premium for the weeks the floor ran long */
+  if((parts.ot||0)>0) lines.push({label:'Overtime pay', amt: -parts.ot});
   /* Shop overhead since last job */
   if((parts.overhead||0)!==0) lines.push({label:'Shop overhead', amt: parts.overhead});
   /* Net is the sum of all amounts */
@@ -1160,7 +1362,8 @@ SCREENS.review=function(){
   var overhead = STATE.pendingOverhead||0;
   /* Build and store the invoice so collect() uses it as sole source of truth.
      Parts is a cost so pass as negative. All other signed fields pass through unchanged. */
-  STATE._invoice = buildInvoice({labor:labor, parts:-partsCost, dealerFee:dealerFee, kickback:kb, hit:hit, hitLabel:hitLabel, withheld:withheld, overhead:overhead});
+  STATE._invoice = buildInvoice({labor:labor, parts:-partsCost, dealerFee:dealerFee, kickback:kb, hit:hit, hitLabel:hitLabel, withheld:withheld, ot:STATE.pendingOT||0, overhead:overhead});
+  var cbr=comebackRisk(bay,s), cbb=comebackBand(cbr.risk);
   STATE.lastNet = STATE._invoice.net; /* keep lastNet in sync for compatibility */
   var inv = STATE._invoice;
   /* Render ledger rows from invoice lines. */
@@ -1173,6 +1376,7 @@ SCREENS.review=function(){
   return { html:tutorialBanner('review')+'<h2 class="scrn">DELIVERY: '+j.name.toUpperCase()+'</h2>'+rv('THE CUSTOMER',cQ,s.cust)+rv('THE INSPECTOR',iQ,s.insp)+rv('THE PILOT',pQ,s.pilot)
       +'<div class="panel">'+barRowStatic(bay.bars,'work','WORKMANSHIP','f-work','l-work')+barRowStatic(bay.bars,'diag','DIAGNOSTICS','f-diag','l-diag')+barRowStatic(bay.bars,'comp','COMPLIANCE','f-comp','l-comp')+barRowStatic(bay.bars,'fin','FINISH','f-fin','l-fin')+'</div>'
       +'<div class="sub" style="margin-top:8px;color:'+(s.squawkOk?'var(--scope)':'var(--caution)')+'">Functional test: '+(s.squawkOk?'cleared on the bench':'a squawk slipped to the test flight')+'</div><div class="total"><div class="tn">FINAL SCORE</div><div class="tv">'+s.total+' / 30</div>'+(s.hit?'<div class="hit">★ HIT! THE FIELD IS TALKING ★</div>':'')+'</div>'
+      +'<div class="panel" style="margin-top:8px"><div class="ledger"><span>Comeback risk</span><b style="color:'+cbb.c+'">'+cbb.t+'</b></div>'+(cbr.why.length?'<div class="note" style="text-align:left;margin-top:4px">'+cbr.why.join(' \u2022 ')+'</div>':'<div class="note" style="text-align:left;margin-top:4px">Run steady, built right. This one should stay gone.</div>')+'</div>'
       +'<div class="panel" style="margin-top:8px">'+ledgerRows+'<div class="payout"><div class="pl">NET TO SHOP</div><div class="pv" id="payv">'+money(0)+'</div></div></div>',
     actions:[ {label:'COLLECT', cls:'btn-go', on:collect} ],
     init:function(){ initFills(); countUp($('#payv'),inv.net); sCash(); if(s.hit) setTimeout(sHit,400); } };
@@ -1201,12 +1405,13 @@ function collect(){
   /* STATE._invoice was built by SCREENS.review and is the sole source of truth for this job's net.
      Cash changes exactly once here. pendingOverhead is inside the invoice so we zero it here too. */
   var invoiceNet = (STATE._invoice && STATE._invoice.net != null) ? STATE._invoice.net : STATE.lastNet;
-  STATE.cash += invoiceNet; STATE.pendingOverhead=0; STATE._invoice=null; STATE._jobHit=0; STATE._jobHitLabel=null; STATE._withheld=0;
+  STATE.cash += invoiceNet; STATE.pendingOverhead=0; STATE.pendingOT=0; STATE._invoice=null; STATE._jobHit=0; STATE._jobHitLabel=null; STATE._withheld=0;
   STATE.lastNet=invoiceNet; /* keep in sync for compatibility */
   STATE.rep+=STATE._repGain; STATE.jobsDone++; STATE.floorPlane=bay.job.a;
   var soldOem=JOB_OEM[bay.job.j]; if(soldOem){ STATE.oemSales[soldOem]=(STATE.oemSales[soldOem]||0)+1; }
   addSpecXP(JOB_SPEC[bay.job.j], STATE.scores&&STATE.scores.hit?12:8);
-  if(STATE.culture<45 && Math.random() < (0.45-STATE.culture/100)){ var rw=Math.round(STATE.lastPayout*0.10)+300; STATE.cash-=rw; STATE.rep=Math.max(0,STATE.rep-1); toast('Callback. A squawk came back.\n-'+money(rw)+' \u2022 weak safety culture.'); }
+  /* The job leaves with its history attached. If it was rushed or built cheap, it may be back. */
+  logComeback(bay, review, cust.id);
   if(STATE.scores.hit){ STATE.tokens=Math.min(3,STATE.tokens+1); STATE.fans+=1; }
   if(STATE.adsbRush>0) STATE.adsbRush--;
   bay.crew.forEach(function(ci){ STATE.crew[ci].bay=null; STATE.crew[ci].power=clamp((STATE.crew[ci].power||100)+30,15,100); });
@@ -1228,6 +1433,7 @@ function finishDeliveries(){
   if(dueEra>STATE.era){ STATE.pendingEra=STATE.era+1; go('eraEvent'); return; }
   if(seasonKey()==='spring' && (STATE.lastShowYear||0) < gYear()){ STATE.lastShowYear=gYear(); startShow(); return; }
   if(seasonKey()==='fall' && (STATE.lastConfYear||0) < gYear() && STATE.crew.length){ STATE.lastConfYear=gYear(); STATE._confSel=[]; go('fallconf'); return; }
+  if(checkComeback()) return;
   if(STATE.week - (STATE.lastPersonnel||0) >= 3 && Math.random()<0.5){ var pr=personnelEvent(); if(pr){ STATE.lastPersonnel=STATE.week; go(pr); return; } }
   if(STATE.cash<-10000) toast('The bank is calling.\nLand bigger tickets or the doors close at -$25,000.');
   else if(STATE.cash<1500) toast('Cash is tight.\nKeep the work flowing.');
@@ -1399,7 +1605,7 @@ var COURSES={
 };
 var COURSE_ORDER=['compliance','wiring','hf','pitot','cyber','business'];
 function cultureFloor(){ return STATE.courses.hf?55:0; }
-function buyCourse(k){ var co=COURSES[k]; if(STATE.courses[k]){ toast('Already completed.'); return; } if(STATE.cash<co.cost){ toast('Need '+money(co.cost)+'.'); return; } STATE.cash-=co.cost; STATE.courses[k]=true; STATE.aeaRep+=3; STATE.crew.forEach(function(cc){ cc.lastTrain=STATE.week; }); if(k==='hf') STATE.culture=Math.max(STATE.culture,60); if(k==='business') STATE.charisma=Math.min(10,(STATE.charisma||3)+2); sLevel(); renderHUD(); toast('AEA course complete:\n'+co.name); go('courses'); }
+function buyCourse(k){ var co=COURSES[k]; if(STATE.courses[k]){ toast('Already completed.'); return; } if(STATE.cash<co.cost){ toast('Need '+money(co.cost)+'.'); return; } STATE.cash-=co.cost; STATE.courses[k]=true; STATE.aeaRep+=3; STATE.crew.forEach(function(cc){ cc.lastTrain=STATE.week; addStudy(cc,10); }); if(k==='hf') STATE.culture=Math.max(STATE.culture,60); if(k==='business') STATE.charisma=Math.min(10,(STATE.charisma||3)+2); sLevel(); renderHUD(); toast('AEA course complete:\n'+co.name); go('courses'); }
 
 var RECRUIT=[
  {key:'college', name:'College Open House', tag:'Eager grad, fresh off the program. Soaks up everything.', ds:'Booth at a Part 147 avionics program. Green grads, good volume.', cost:5000, cred:1, lo:60, sk:[5,5,4,5], color:'#5cc6ff'},
@@ -1497,15 +1703,19 @@ SCREENS.manual=function(){
     +s('THE LOOP',
        'The Floor is home base: your bays, your crew, your cash. Get Work shows a board of prospects. You can also Drum Up Business to warm leads before they walk in. Meet the customer and pick your approach. Build the quote. Schedule a tech. Run shifts. Collect one invoice when the job is done. Repeat, and grow toward AEA Shop of the Year.')
     +s('READING CUSTOMERS',
-       'Four types, each wants a different pitch. Budget-minded wants honest value: lead with TALK SHOP. Status-seeker wants the best: SELL THE DREAM PANEL. Safety-minded wants it legal and right: LEAD WITH SAFETY. Tire-kicker is just shopping around, and a cold one can walk out on a bad pitch. A returning customer is an open book. A new walk-in only gives you their words, so listen to the blurb; at charisma 5 your gut starts filling in the rest.')
+       'Four types, each wants a different pitch. Budget-minded wants honest value: lead with TALK SHOP. Status-seeker wants the best: SELL THE DREAM PANEL. Safety-minded wants it legal and right: LEAD WITH SAFETY. Tire-kicker is just shopping around, and a cold one can walk out on a bad pitch. Nobody tells you which type they are. A new walk-in gives you clues: what you see on the ramp, their first words, and an answer to each question you ask. Charisma buys more questions (one, then two at 5, three at 8). Some clues point two ways, so stack them. Read them right and the quote screen shows you how they feel about the number. Miss and you are quoting blind. A returning customer is an open book.')
     +s('THE QUOTE',
-       'The quote is labor plus avionics plus consumables. Warmer customers and higher charisma let you charge more. The shop buys the boxes it hangs, so the parts on the invoice cost real money; a dealership buys them cheaper. Selling the PREMIUM tier as a dealer pays a kickback on top. But mind the price: quote over their budget and they balk, do it twice and they walk. Padding the bill or pushing premium on a budget customer hurts your review.')
+       'The quote is labor plus avionics plus consumables. Warmer customers and higher charisma let you charge more. The shop buys the boxes it hangs, so the parts on the invoice cost real money; a dealership buys them cheaper. Selling the PREMIUM tier as a dealer pays a kickback on top. But mind the price: quote over their budget and they balk, and some walk on the spot. A second miss always walks. Even under their limit, a number right at the edge can get shopped around, tire-kickers and budget owners most of all. Loyal accounts give you more rope. Padding the bill or pushing premium on a budget customer hurts your review.')
     +s('DOING THE WORK',
-       'Every job fills four quality bars: Workmanship, Diagnostics, Compliance, and Finish. Your techs\'s skills fill them, and how well the airplane fits the job sets the ceiling. Fit ratings run Amazing, Solid, Risky, or Dead. Do not take a dead-fit job. Running OVERTIME pushes a bar forward but tires the crew. A tired crew and a weak safety culture lead to callbacks. At delivery you run a functional test and fix any squawk that comes up.')
+       'Every job fills four quality bars: Workmanship, Diagnostics, Compliance, and Finish. Your techs\'s skills fill them, and how well the airplane fits the job sets the ceiling. Fit ratings run Amazing, Solid, Risky, or Dead. Do not take a dead-fit job. A FOCUS token leans the whole bay on one bar. At delivery you run a functional test and fix any squawk that comes up.')
+    +s('THE WEEKLY PACE',
+       'Each week you set the pace. STEADY is one shift per bay, done by the book, and the crew learns the most. PUSH covers two shifts of schedule by skipping steps: thinner work and judgment calls. OVERTIME covers two full shifts on long hours: nothing skipped, but you pay overtime on the next invoice, the crew tires fast, and the culture wears. Faster jobs mean more invoices against the same overhead. That is the temptation.')
+    +s('COMEBACKS',
+       'Every delivery shows its comeback risk and the reasons: pushed weeks, a corner cut, a worn-out crew, a budget-line box, lean consumables, a squawk that slipped. A few weeks later the airplane either stays gone or taxis back in. Stand behind it and chase the squawk yourself, or bill them and take the hit to your name. Rework lands on your next invoice.')
     +s('SAFETY IS A CHOICE',
-       'On the floor you will face judgment calls: rush it or do it right, cut a corner or take the time. Good calls protect your reputation and your crew. Bad calls risk rework, callbacks, and a hit to your name. There are no random penalties, only the consequences of your own choices.')
+       'On the floor you will face judgment calls: rush it or do it right, cut a corner or take the time. Good calls protect your reputation and your crew. Bad calls risk rework, comebacks, and a hit to your name. Judgment calls only come up in weeks you chose to Push or run Overtime. A steady week has none.')
     +s('GROWING THE SHOP',
-       'Train techs up the credential ladder: Apprentice, CAET, Advanced, Master. Buy AEA courses that lift the whole shop. Become a dealer, Stocking then Authorized then Premier, to unlock gear and the kickback. Start an apprenticeship program to grow your own people and draw grant funding. Keep techs current with training or they lapse off certified work.')
+       'Train techs up the credential ladder: Apprentice, CAET, Advanced, Master. Each rung takes SKILL and STUDY. Both build on the job, and study builds fastest in a steady week beside a more senior tech. When both bars fill, the tech sits a practical exam. Buy AEA courses that lift the whole shop. Become a dealer, Stocking then Authorized then Premier, to unlock gear and the kickback. Start an apprenticeship program to grow your own people and draw grant funding. Keep techs current with training or they lapse off certified work.')
     +s('MONEY',
        'Money settles once per job, on one invoice at Collect Payment: labor, parts, the kickback, and your shop overhead, netted out. That is the only finance moment in the loop. Keep cash above water and keep the work flowing.')
     +s('HOW YOU WIN',
@@ -1514,11 +1724,11 @@ SCREENS.manual=function(){
 };
 
 SCREENS.train=function(){
-  var cards=STATE.crew.map(function(c,i){ var av=avgSkill(c), cur=currencyStatus(c,STATE.week); var status; if(c.bay!==null) status='On a bay right now'; else if(canCertify(c)) status='Ready to certify: '+credName(c.cred+1); else if(c.cred<3) status='Train toward '+credName(c.cred+1)+' (avg '+av.toFixed(1)+' / '+CRED_SKILL[c.cred+1].toFixed(1)+')'; else status='Master. Fully certified';
+  var cards=STATE.crew.map(function(c,i){ var av=avgSkill(c), cur=currencyStatus(c,STATE.week); var status; if(c.bay!==null) status='On a bay right now'; else if(canCertify(c)) status='Ready to certify: '+credName(c.cred+1); else if(c.cred<3) status=(skillReady(c)?'Hands are ready. Finishing the book work for ':'Working toward ')+credName(c.cred+1); else status='Master. Fully certified';
     var col = canCertify(c)&&c.bay===null?'color:var(--scope)':'';
     var curLbl = cur==='lapsed'?'<span style="color:var(--beacon)">currency lapsed</span>':cur==='soon'?'<span style="color:var(--caution)">currency due</span>':'<span style="color:var(--scope)">current</span>';
-    return '<div class="card" data-tr="'+i+'"><div class="ico"><svg viewBox="0 0 56 42">'+crewSprite(28,38,c.color,'tr'+i,0)+'</svg></div><div class="body"><div class="nm">'+c.name+' <span class="cred '+credCls(c.cred)+'">'+credName(c.cred).toUpperCase()+'</span></div><div class="ds" style="'+col+'">'+status+'</div><div class="ds" style="font-size:9px;opacity:.8">'+money(c.wage||0)+'/mo \u2022 loyalty '+(c.loyalty==null?70:c.loyalty)+' \u2022 '+curLbl+'</div></div></div>'; }).join('');
-  return { html:'<h2 class="scrn">AEA TRAINING PATHWAY</h2><div class="sub">Skills grow on the bench and on the job. When a tech is sharp enough, certify them up a level. Tap a tech to train.</div>'+cards,
+    return '<div class="card" data-tr="'+i+'"><div class="ico"><svg viewBox="0 0 56 42">'+crewSprite(28,38,c.color,'tr'+i,0)+'</svg></div><div class="body"><div class="nm">'+c.name+' <span class="cred '+credCls(c.cred)+'">'+credName(c.cred).toUpperCase()+'</span></div><div class="ds" style="'+col+'">'+status+'</div>'+credTrack(c)+'<div class="ds" style="font-size:9px;opacity:.8;margin-top:6px">'+money(c.wage||0)+'/mo \u2022 loyalty '+(c.loyalty==null?70:c.loyalty)+' \u2022 '+curLbl+'</div></div></div>'; }).join('');
+  return { html:'<h2 class="scrn">AEA TRAINING PATHWAY</h2><div class="sub">A credential takes two things: sharp hands (SKILL) and the book work (STUDY). Both grow on the job, fastest at a steady pace beside a senior tech. Tap a tech to train.</div>'+cards,
     actions:[ {label:'BACK', on:function(){ go('crew'); }} ],
     init:function(){ document.querySelectorAll('.card[data-tr]').forEach(function(el){ el.onclick=function(){ STATE._tr=+el.dataset.tr; sTab(); go('traintech'); }; }); } };
 };
@@ -1530,33 +1740,35 @@ SCREENS.traintech=function(){
   if(c.cred>=3){ certBlock='<div class="infobox" style="border-color:var(--amber);color:#ffe6b8;background:#2a2410">Master. There is no higher rung. This one trains the rest now.</div>'; }
   else { var av=avgSkill(c), need=CRED_SKILL[n], fee=CRED_FEE[n];
     if(canCertify(c)){ certBlock='<button class="opt good" data-cert="1" '+(STATE.cash<fee?'disabled':'')+'>CERTIFY \u2192 '+credName(n).toUpperCase()+' <span class="ok" style="float:right">'+(STATE.cash<fee?'NEED '+money(fee):money(fee))+'</span></button>'; }
-    else { certBlock='<div class="infobox">To reach '+credName(n)+', this tech needs average skill '+need.toFixed(1)+'. Right now it is '+av.toFixed(1)+'. Keep training and working jobs.</div>'; }
+    else { certBlock='<div class="infobox">To sit for '+credName(n)+': average skill '+need.toFixed(1)+' (now '+av.toFixed(1)+') and the book work finished (now '+Math.round(c.study||0)+'%). Jobs build both. A steady week beside a senior tech builds them fastest.</div>'; }
   }
-  return { html:'<h2 class="scrn">TRAIN '+c.name.toUpperCase()+'</h2><div class="panel"><div class="row2" style="margin-top:0"><span class="cred '+credCls(c.cred)+'">'+credName(c.cred).toUpperCase()+'</span><span class="ds">avg skill '+avgSkill(c).toFixed(1)+'</span></div></div>'
+  return { html:'<h2 class="scrn">TRAIN '+c.name.toUpperCase()+'</h2><div class="panel"><div class="row2" style="margin-top:0"><span class="cred '+credCls(c.cred)+'">'+credName(c.cred).toUpperCase()+'</span><span class="ds">avg skill '+avgSkill(c).toFixed(1)+'</span></div>'+credLadder(c)+credTrack(c)+'</div>'
       +'<div class="sub">Bench training, one point at a time.</div>'+row('wiring','Wiring')+row('integ','Integration')+row('trouble','Troubleshooting')+row('paper','Documentation')
       +'<div class="sub" style="margin-top:10px">Credential</div>'+certBlock,
     actions:[ {label:'BACK', on:function(){ go('train'); }} ],
     init:function(){
-      document.querySelectorAll('.opt[data-sk]').forEach(function(el){ el.onclick=function(){ var k=el.dataset.sk, v=c[k], cost=skillCost(v); if(v>=10){ toast(c.name+' is maxed there.'); return; } if(STATE.cash<cost){ toast('Need '+money(cost)+'.'); return; } STATE.cash-=cost; c[k]=Math.min(10,c[k]+1); refreshCurrency(c); sDrill(); renderHUD(); if(canCertify(c)) toast(c.name+' is ready to certify.'); go('traintech'); }; });
-      var cb=document.querySelector('.opt[data-cert]'); if(cb) cb.onclick=function(){ var nn=c.cred+1, fee=CRED_FEE[nn]; if(!canCertify(c)){ toast('Skills not there yet.'); return; } if(STATE.cash<fee){ toast('Need '+money(fee)+'.'); return; } STATE.cash-=fee; STATE._certTech=STATE._tr; STATE._certNext=nn; STATE.activeBay=null; STATE._examMode=true; var sk=pick(Object.keys(SQUAWKS)); toast('Practical exam. Read the squawk.'); launchSquawk(SQUAWKS[sk], grantCredential); };
+      document.querySelectorAll('.opt[data-sk]').forEach(function(el){ el.onclick=function(){ var k=el.dataset.sk, v=c[k], cost=skillCost(v); if(v>=10){ toast(c.name+' is maxed there.'); return; } if(STATE.cash<cost){ toast('Need '+money(cost)+'.'); return; } STATE.cash-=cost; c[k]=Math.min(10,c[k]+1); addStudy(c,8); refreshCurrency(c); sDrill(); renderHUD(); if(canCertify(c)) toast(c.name+' is ready to certify.'); go('traintech'); }; });
+      var cb=document.querySelector('.opt[data-cert]'); if(cb) cb.onclick=function(){ var nn=c.cred+1, fee=CRED_FEE[nn]; if(!canCertify(c)){ toast('Not ready to sit for it yet.'); return; } if(STATE.cash<fee){ toast('Need '+money(fee)+'.'); return; } STATE.cash-=fee; STATE._certTech=STATE._tr; STATE._certNext=nn; STATE.activeBay=null; STATE._examMode=true; var sk=pick(Object.keys(SQUAWKS)); toast('Practical exam. Read the squawk.'); launchSquawk(SQUAWKS[sk], grantCredential); };
     } };
 };
 
+var CRED_MEANS=['', 'In this shop a CAET leads glass and autopilot work without the under-credential penalty, and is worth more on the open market.', 'CAET Advanced leads connectivity and radar work, and is senior enough to bring an apprentice along.', 'A Master is the top of the ladder. Every tech beside them on a bay learns faster.'];
 function grantCredential(passed){
   STATE._examMode=false;
   var c=STATE.crew[STATE._certTech]; if(!c){ go('train'); return; }
   var nn=STATE._certNext, wasAppr=(c.cred===0);
-  c.cred=nn; c.elig=nn; refreshCurrency(c);
+  c.cred=nn; c.elig=nn; c.study=0; refreshCurrency(c);
   var grad = wasAppr && nn===1 && STATE.apprentice;
   if(grad){ STATE.gradCount++; STATE.aeaRep+=5; STATE.rep+=3; c.loyalty=clamp((c.loyalty==null?70:c.loyalty)+20,0,100); c.homegrown=true; }
   else { STATE.aeaRep += (nn>=2?2:1); if(passed) STATE.aeaRep+=1; }
-  STATE._lastCred={name:c.name, cred:nn, grad:grad, passed:passed, fact:pick(AVI_FACTS)};
+  STATE._lastCred={name:c.name, cred:nn, grad:grad, passed:passed, fact:pick(AVI_FACTS), means:CRED_MEANS[nn]||''};
   sLevel(); renderHUD(); go(grad?'graduation':'credEarned');
 }
 SCREENS.credEarned=function(){
   var d=STATE._lastCred; if(!d){ go('train'); return {html:'',actions:[]}; }
   return { html:'<h2 class="scrn">CREDENTIAL EARNED</h2>'
      +'<div class="panel" style="text-align:center;border-color:var(--amber)"><div class="kick pix" style="font-size:8px;color:var(--sky)">'+d.name.toUpperCase()+' IS NOW</div><div class="big pix" style="font-size:13px;color:var(--amber);line-height:1.6;margin:10px 0">'+credName(d.cred).toUpperCase()+'</div>'+(d.passed?'<div class="hit">Cleared the practical clean.</div>':'<div class="sub" style="color:var(--caution)">Missed the practical, but the coursework carried it.</div>')+'</div>'
+     +(d.means?'<div class="panel"><div class="nm pix" style="font-size:8px;color:var(--amber)">WHAT IT MEANS</div><div class="note" style="text-align:left;margin-top:6px">'+d.means+'</div></div>':'')
      +'<div class="panel"><div class="nm pix" style="font-size:8px;color:var(--scope)">FROM THE BENCH</div><div class="note" style="text-align:left;margin-top:6px">'+d.fact+'</div></div>',
     actions:[ {label:'BACK TO TRAINING ►', cls:'btn-go', on:function(){ STATE._lastCred=null; go('train'); }} ] };
 };
@@ -1581,7 +1793,7 @@ SCREENS.fallconf=function(){
   var summary='<div class="panel"><div class="ledger"><span>Seats selected</span><b>'+n+' × '+money(per)+'</b></div><div class="ledger"><span>Total tuition</span><b style="color:var(--beacon)">'+money(total)+'</b></div><div class="ledger"><span>Payoff</span><b style="color:var(--scope)">currency refreshed • skills up • AEA standing</b></div></div>';
   return { html:'<h2 class="scrn">FALL AEA CONFERENCE</h2><div class="sub">Training season. Send techs to refresh their training currency for the year, sharpen their skills, and work the floor'+(onbay?' ('+onbay+' on a bay cannot go)':'')+'.</div>'
      +(elig.length?cards:'<div class="panel"><div class="note" style="text-align:left">Every tech is on a bay. Free one up to send them.</div></div>')+summary,
-    actions:[ {label:'SKIP THIS YEAR', on:function(){ STATE._confSel=[]; go('floor'); }}, {label:'SEND '+n+' ►', cls:n?'btn-go':'', disabled:!n, on:function(){ if(!n) return; if(STATE.cash<total){ toast('Need '+money(total)+'.'); return; } STATE.cash-=total; STATE._confSel.forEach(function(i){ var c=STATE.crew[i]; refreshCurrency(c); ['wiring','integ','trouble','paper'].forEach(function(k){ c[k]=Math.min(10,c[k]+0.3); }); c.loyalty=clamp((c.loyalty==null?70:c.loyalty)+3,0,100); }); STATE.aeaRep+=n; STATE.culture=clamp(STATE.culture+Math.min(5,n),cultureFloor(),100); STATE._confSel=[]; sLevel(); renderHUD(); toast(n+' tech'+(n>1?'s':'')+' refreshed at the conference.'); go('floor'); }} ],
+    actions:[ {label:'SKIP THIS YEAR', on:function(){ STATE._confSel=[]; go('floor'); }}, {label:'SEND '+n+' ►', cls:n?'btn-go':'', disabled:!n, on:function(){ if(!n) return; if(STATE.cash<total){ toast('Need '+money(total)+'.'); return; } STATE.cash-=total; STATE._confSel.forEach(function(i){ var c=STATE.crew[i]; refreshCurrency(c); addStudy(c,15); ['wiring','integ','trouble','paper'].forEach(function(k){ c[k]=Math.min(10,c[k]+0.3); }); c.loyalty=clamp((c.loyalty==null?70:c.loyalty)+3,0,100); }); STATE.aeaRep+=n; STATE.culture=clamp(STATE.culture+Math.min(5,n),cultureFloor(),100); STATE._confSel=[]; sLevel(); renderHUD(); toast(n+' tech'+(n>1?'s':'')+' refreshed at the conference.'); go('floor'); }} ],
     init:function(){ document.querySelectorAll('.card[data-conf]').forEach(function(el){ el.onclick=function(){ var i=+el.dataset.conf, p=STATE._confSel.indexOf(i); if(p>=0) STATE._confSel.splice(p,1); else STATE._confSel.push(i); sTab(); go('fallconf'); }; }); } };
 };
 SCREENS.gameover=function(){
@@ -1613,7 +1825,7 @@ SCREENS.crew=function(){
   var rosterCards=STATE.crew.map(function(c,i){
     var cur=currencyStatus(c,STATE.week);
     var curLbl=cur==='lapsed'?'<span style="color:var(--beacon)">currency lapsed</span>':cur==='soon'?'<span style="color:var(--caution)">currency due</span>':'<span style="color:var(--scope)">current</span>';
-    return '<div class="card flat"><div class="ico"><svg viewBox="0 0 56 42">'+crewSprite(28,38,c.color,'cr'+i,0)+'</svg></div><div class="body"><div class="nm">'+c.name+' <span class="cred '+credCls(c.cred)+'">'+credName(c.cred).toUpperCase()+'</span></div><div class="ds" style="font-size:9px;opacity:.8">avg skill '+avgSkill(c).toFixed(1)+' • '+curLbl+'</div></div></div>';
+    return '<div class="card flat"><div class="ico"><svg viewBox="0 0 56 42">'+crewSprite(28,38,c.color,'cr'+i,0)+'</svg></div><div class="body"><div class="nm">'+c.name+' <span class="cred '+credCls(c.cred)+'">'+credName(c.cred).toUpperCase()+'</span></div><div class="ds" style="font-size:9px;opacity:.8">avg skill '+avgSkill(c).toFixed(1)+' • '+curLbl+'</div>'+credTrack(c)+'</div></div>';
   }).join('');
   if(!STATE.crew.length) rosterCards='<div class="panel"><div class="note" style="text-align:left">No crew yet. Recruit your first tech to get started.</div></div>';
   var nav=[
@@ -1841,6 +2053,7 @@ function computeReview(outcome, customer){
   var base=1 + q*2.8;
   base += outcome.onTime?0.5:-1.0;
   base += outcome.persoMatch?0.5:-0.6;
+  base -= clamp(outcome.rushed||0,0,1)*0.7;
   var priceW = p==='budget'?2.2:(p==='status'?0.5:1.0);
   base += (outcome.priceFair||0)*priceW;
   var stars=clamp(Math.round(base),1,5);
@@ -1851,7 +2064,7 @@ function computeReview(outcome, customer){
 function jobOutcome(bay){
   var s=STATE.scores||{};
   var pf=bay.job.priceFair; if(pf==null) pf=0;
-  return {quality:clamp((s.total||0)/30,0,1), onTime:!!s.squawkOk, priceFair:pf, persoMatch:!!bay.job.matched};
+  return {quality:clamp((s.total||0)/30,0,1), onTime:!!s.squawkOk, priceFair:pf, persoMatch:!!bay.job.matched, rushed:Math.min(1,(bay.rush||0)/(bay.shiftsNeed||4))};
 }
 
 /* ---- PHASE 4: annual training currency. Skill grows on the job, but currency is
@@ -1907,6 +2120,12 @@ var CHIEF_TIPS = [
   { id:'trainingLapse', priority:70, short:'A tech is going out of currency',
     when:function(s){ return lapsingTech(s)!==null; },
     text:function(s){ var c=lapsingTech(s); return '"'+(c?c.name:'One of your techs')+' is about to fall out of currency. Let it lapse and they cannot touch dealer or certified work until it is refreshed. The fall conference is the cheap fix. Book the seat before it bites."'; } },
+  { id:'techReady', priority:65, short:'A tech is ready to move up',
+    when:function(s){ return (s.crew||[]).some(function(c){ return c.bay===null && canCertify(c); }); },
+    text:function(s){ var c=(s.crew||[]).filter(function(c){ return c.bay===null && canCertify(c); })[0]; return '"'+(c?c.name:'One of yours')+' has the hands and has done the book work. Send them to sit for '+(c?credName(c.cred+1):'the next credential')+'. That is how a career gets built in this trade: one rung at a time, on your bench. Crew, then Train."'; } },
+  { id:'comebackWatch', priority:62, short:'That last job may come back',
+    when:function(s){ return (s.comebacks||[]).some(function(c){ return c.risk>=0.30; }); },
+    text:function(s){ var c=(s.comebacks||[]).filter(function(c){ return c.risk>=0.30; })[0]; return '"I would not bet on '+(c?c.owner:'that last one')+' staying gone. '+((c&&c.why&&c.why[0])?c.why[0]+'. ':'')+'When you push the week or build it cheap, the airplane remembers. If it taxis back in, stand behind it. And next time, run it steady."'; } },
   { id:'coldLoyals', priority:60, short:'A loyal account is cooling',
     when:function(s){ return coldLoyal(s)!==null; },
     text:function(s){ var c=coldLoyal(s); return '"'+(c?c.name:'A loyal account')+' has not been in for a while. The loyal ones are exactly who Vance Mercer loves to peel off. A ramp pass or a quick call keeps them yours. Do not let that relationship go cold."'; } },
@@ -2121,6 +2340,81 @@ check('nav: crew hub owns techs/training/recruiting', function(){ return tabOf('
 check('nav: OEM factory training lives under dealers', function(){ return tabOf('oemcert')==='dealers'; });
 check('nav: info hub owns book/reviews/manual', function(){ return tabOf('info')==='info' && tabOf('book')==='info' && tabOf('reviews')==='info' && tabOf('manual')==='info'; });
 check('nav: shop tab still routes to itself', function(){ return tabOf('shop')==='shop' && tabOf('hustle')==='shop'; });
+
+/* ---- owner clues, quote walks, pace, comebacks, CAET growth ---- */
+check('every owner type has ramp tells, first words, and an answer to every question', function(){
+  return CUSTYPES.every(function(t){ var c=CLUES[t.k]; return c && c.tell.length>=3 && c.say.length>=3 && PROBES.every(function(p){ return typeof c.ask[p.k]==='string' && c.ask[p.k].length>0; }); });
+});
+check('a lead is stamped with a hidden type and clues once, and keeps them', function(){
+  var b=dressLead({a:'piston',j:'audio',fit:'solid',owner:'Nobody We Know'}); var t=b.ctype, tell=b.tell, say=b.say;
+  dressLead(b);
+  return !!CLUES[t] && CLUES[t].tell.indexOf(tell)>=0 && CLUES[t].say.indexOf(say)>=0 && b.ctype===t && b.tell===tell && b.say===say;
+});
+check('charisma buys questions: one, two at 5, three at 8', function(){ return askLimit(3)===1 && askLimit(5)===2 && askLimit(8)===3; });
+check('owners never walk on a comfortable quote, sometimes at the edge, more when over', function(){
+  var comfy=CUSTYPES.every(function(t){ return quoteWalkChance(t.k,0.85,{})===0; });
+  var edge=quoteWalkChance('tire',1.0,{}), over=quoteWalkChance('tire',1.05,{}), far=quoteWalkChance('tire',1.25,{});
+  return comfy && edge>0 && over>edge && far>over && far<=0.95 && quoteWalkChance('tire',1.0,{})>quoteWalkChance('status',1.0,{});
+});
+check('a good read and a loyal account both make a walk less likely; the first job never walks', function(){
+  return quoteWalkChance('budget',0.99,{matched:true})<quoteWalkChance('budget',0.99,{}) && quoteWalkChance('budget',1.05,{loyal:true})<quoteWalkChance('budget',1.05,{}) && quoteWalkChance('tire',1.2,{tutorial:true})===0;
+});
+check('three paces: steady carries no judgment calls, push and overtime cover two shifts', function(){
+  return PACE_ORDER.length===3 && !PACES.steady.hf && PACES.steady.sched===1 && PACES.push.sched===2 && PACES.overtime.sched===2 && PACES.push.q<1 && PACES.overtime.q===1 && PACES.overtime.tire>PACES.push.tire && PACES.steady.study>PACES.push.study;
+});
+check('a pushed week covers two shifts with thinner work than an overtime week', function(){
+  var save=STATE, out={};
+  ['push','overtime'].forEach(function(pk){ STATE=makeState(); STATE.screen='floor'; var bay=freshBay(); bay.job={a:'piston',j:'audio',fit:'solid',owner:'T'}; bay.crew=[0]; STATE.crew[0].bay=0; STATE.bays[0]=bay; STATE.pace=pk;
+    var r=Math.random; Math.random=function(){ return 0.99; }; var g=go; go=function(n){ STATE.screen=n; }; try{ runShift(); } finally { Math.random=r; go=g; }
+    out[pk]={done:bay.shiftsDone, work:bay.bars.work, rush:bay.rush, ot:STATE.pendingOT, power:STATE.crew[0].power}; });
+  STATE=save;
+  return out.push.done===2 && out.overtime.done===2 && out.push.work<out.overtime.work && out.push.rush===2 && out.push.ot===0 && out.overtime.ot>0 && out.overtime.power<out.push.power;
+});
+check('comeback risk climbs with pushed weeks and cheap parts, and names why', function(){
+  var save=STATE; STATE=makeState();
+  var mk=function(rush,gear,cons){ var b=freshBay(); b.job={a:'piston',j:'audio',fit:'solid',quote:{oem:'larkfield',gear:gear,cons:cons}}; b.crew=[0]; b.rush=rush; return b; };
+  var sc={total:20,squawkOk:true};
+  var clean=comebackRisk(mk(0,'standard','standard'),sc), rushed=comebackRisk(mk(4,'standard','standard'),sc), cheap=comebackRisk(mk(0,'budget','lean'),sc), both=comebackRisk(mk(4,'budget','lean'),sc);
+  STATE=save;
+  return clean.why.length===0 && rushed.risk>clean.risk && cheap.risk>clean.risk && both.risk>rushed.risk && both.risk<=0.85 && rushed.why.length===1 && cheap.why.length===2 && comebackBand(clean.risk).t==='LOW' && comebackBand(both.risk).t==='HIGH';
+});
+check('a comeback settles once when due, and a clean job stays gone', function(){
+  var save=STATE; STATE=makeState(); STATE.week=10; var g=go, went=null; go=function(n){ went=n; };
+  var r=Math.random;
+  STATE.comebacks=[{owner:'A',a:'piston',j:'audio',risk:0.5,why:[],due:9,ticket:5000},{owner:'B',a:'piston',j:'audio',risk:0.5,why:[],due:30,ticket:5000}];
+  Math.random=function(){ return 0.9; }; var held=checkComeback(); var left1=STATE.comebacks.length;
+  STATE.comebacks[0].due=10; Math.random=function(){ return 0.1; }; var back=checkComeback();
+  Math.random=r; go=g; var ok=(held===false && left1===1 && back===true && went==='comeback' && STATE._cb.owner==='B' && STATE.comebacks.length===0);
+  STATE=save; return ok;
+});
+check('a rushed job reviews worse than the same job run steady', function(){
+  var o={quality:0.7,onTime:true,priceFair:0,persoMatch:true}, r={quality:0.7,onTime:true,priceFair:0,persoMatch:true,rushed:1};
+  return computeReview(r,{personality:'safety'}).stars<computeReview(o,{personality:'safety'}).stars;
+});
+check('overtime pay is its own minus line on the one invoice', function(){
+  var inv=buildInvoice({labor:5000,parts:-1000,ot:800,overhead:-500});
+  var l=inv.lines.filter(function(x){ return x.label==='Overtime pay'; })[0];
+  return !!l && l.amt===-800 && inv.net===2700;
+});
+check('a credential needs both skill and study', function(){
+  var c=mkCrew('T','',5,5,5,5,0,'#fff');
+  var a=canCertify(c); c.study=100; var b=canCertify(c);
+  var d=mkCrew('U','',2,2,2,2,0,'#fff'); d.study=100;
+  return a===false && b===true && canCertify(d)===false && skillReady(c)===true;
+});
+check('the shop opens with an apprentice already on the road to CAET, beside a mentor', function(){
+  var s=makeState(); var g=s.crew[1], d=s.crew[0];
+  return g.cred===0 && g.study>0 && g.study<100 && d.cred>g.cred && s.pace==='steady' && s.comebacks.length===0;
+});
+check('study builds faster beside a senior tech, and slower in a pushed week', function(){
+  var save=STATE, out={};
+  [['solo','steady',[1]],['mentor','steady',[0,1]],['pushed','push',[0,1]]].forEach(function(cfg){ STATE=makeState(); var bay=freshBay(); bay.job={a:'piston',j:'audio',fit:'solid',owner:'T'}; bay.crew=cfg[2]; cfg[2].forEach(function(ci){ STATE.crew[ci].bay=0; }); STATE.bays[0]=bay; STATE.pace=cfg[1]; var b4=STATE.crew[1].study;
+    var r=Math.random; Math.random=function(){ return 0.99; }; var g=go; go=function(n){ STATE.screen=n; }; try{ runShift(); } finally { Math.random=r; go=g; }
+    out[cfg[0]]=STATE.crew[1].study-b4; });
+  STATE=save;
+  return out.mentor>out.solo && out.solo>0 && out.pushed<out.mentor;
+});
+check('no em-dashes anywhere in the file', function(){ return document.documentElement.innerHTML.indexOf(String.fromCharCode(8212))<0; });
 
 if (location.search.indexOf('test') >= 0) { runSelfTest(); }
 else if (location.search.indexOf('screen=') >= 0) { var _m=location.search.match(/screen=([^&]+)/); if(_m){ newBoard(); STATE.screen=decodeURIComponent(_m[1]); } render(); }
