@@ -71,3 +71,16 @@ The big idea: the game now centers on running a great shop. One loop ties it tog
 - Verification screenshots get saved to the Downloads folder, which does NOT sync. That is fine; they are disposable. Everything that matters is in this game folder.
 - Decisions locked: refocus on the shop (board-campaign endgame deferred), fictional brands (Meridian, not Garmin), real FAA references kept, north star is fun and award-winning.
 - Git: this game folder is its own dedicated repo (root = this folder) with remote `origin` = https://github.com/00ainick-cmd/aea-shop-tycoon (private). Commit and push here freely (end commit messages with the Claude co-author trailer). The surrounding home directory is a SEPARATE, unrelated git repo, never commit/push that one. The folder also syncs via OneDrive, so either `git clone` on the laptop or just open the synced OneDrive folder.
+
+
+## Hangar rebuild (December)
+
+`index.html` was rebuilt from scratch around the hangar. The old text-screen shell is gone.
+
+- Layout: HUD on top, the hangar (SVG stage) as the game board, one contextual dock under it. On wide screens the dock sits beside the hangar. A NEXT bar always says what to do, and a pulsing ring marks what to tap.
+- Loop: tap an owner at the door (clues, approach, quote in one dock), crew the bay, set pace, RUN THE WEEK, deliver, one invoice, review.
+- Hands-on tasks, one per week, up to +20 quality: pin the connector, crimp, catch the transponder reply, find the static leak, half-split fault trace, sign the logbook. A squawk on delivery and every comeback is a fault trace. Certification has a practical.
+- Kept: hidden owner types, walk-aways, comebacks, Steady/Push/Overtime, tech ladder to Master, dealers and kickback, eras, AEA convention reveal (one product per tap), Shop of the Year.
+- Floor judgment calls only appear under Push or Overtime, so they are a consequence of the pace chosen.
+- Self-test: open `index.html?test=1` (45 checks). `tools/economy-trace.mjs` is stale and targets the old build.
+- Balance from bot runs: second bay around week 25, Shop of the Year around year three to four.
