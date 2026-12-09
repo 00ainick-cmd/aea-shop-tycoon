@@ -84,3 +84,15 @@ The big idea: the game now centers on running a great shop. One loop ties it tog
 - Floor judgment calls only appear under Push or Overtime, so they are a consequence of the pace chosen.
 - Self-test: open `index.html?test=1` (45 checks). `tools/economy-trace.mjs` is stale and targets the old build.
 - Balance from bot runs: second bay around week 25, Shop of the Year around year three to four.
+
+## Repair station layer
+
+Added so the shop behaves like a Part 145 repair station, not a generic garage.
+
+- Capability list: work not on the list cannot be quoted. Adding it is a self-evaluation (data and tooling cost, plus a trained tech). SHOP has a certificate panel grouping capabilities by rating.
+- Test equipment: pitot-static and transponder test sets carry calibration due dates. Using one overdue is a recorded corner cut.
+- Final inspection: a CAET Advanced or higher on the roster buys back each job. Skill decides whether a defect is caught, and an inspector who also worked the job catches less. No inspector means paying for a contract buy-back.
+- Return to service: each release lists its records by job type (logbook entry, Form 337, STC data, weight and balance, Appendix E or F test).
+- FSDO visit every summer: findings come only from the player's own record (overdue calibration, skipped steps, work above training, releases without a rostered inspector). Costs land on the next invoice.
+- Copy now says "dealer margin" where the spec says "kickback".
+- Regulatory details were written from general knowledge and need a subject-matter review.

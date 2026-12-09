@@ -340,6 +340,7 @@ function queueBeats(){
   if(!G.milestone && G.level>=2 && Object.keys(G.dealers).length>0){ G.milestone=true; G.queue.push({k:'milestone'}); }
   if(seasonKey()==='spring' && G.showYear<year() && G.jobs>=1){ G.showYear=year(); G.queue.push({k:'show'}); }
   if(seasonKey()==='fall' && G.confYear<year()){ G.confYear=year(); G.queue.push({k:'conf'}); }
+  if(seasonKey()==='summer' && G.faaYear<year() && G.rec.releases>=3){ G.faaYear=year(); G.queue.push({k:'faa'}); }
   if(!G.won && awardScore().total>=80 && G.level>=4){ G.won=true; G.queue.push({k:'win'}); }
   if(G.cash<-25000) G.queue.push({k:'over'}); }
 
@@ -372,7 +373,7 @@ function reviewFor(b,q,testOK){ var base=1+(q/100)*2.8; base+=testOK?0.5:-1.0; b
   var stars=clamp(Math.round(base),1,5), bank=REVIEWS[b.type]; return {stars:stars,text:pick(bank[stars>=5?'hi':(stars>=3?'mid':'lo')])}; }
 function buildInvoice(b,q){ var qt=b.quote, lines=[], withheld=q<45?Math.round(qt.total*0.30):0;
   lines.push(['Labor',qt.labor]); lines.push([qt.oem?'Avionics ('+qt.tier+')':'Shop materials',qt.gear]); lines.push(['Consumables',qt.cons]);
-  if(qt.fee) lines.push(['Dealer fee',qt.fee]); if(qt.kick) lines.push(['Dealer kickback',qt.kick]);
+  if(qt.fee) lines.push(['Dealer fee',qt.fee]); if(qt.kick) lines.push(['Dealer margin',qt.kick]);
   lines.push(['What the parts cost you',-qt.cogs]);
   if(withheld) lines.push(['Withheld: poor work',-withheld]);
   if(G.pendOT) lines.push(['Overtime pay',-G.pendOT]);
@@ -568,10 +569,10 @@ DOCK.lead=function(ui){ var l=leadById(ui.lead); if(!l) return DOCK.home();
   var q=quoteCalc(l), mood=quoteMood(l,q);
   head+='<div style="margin-top:6px">'+(l.known?'<span class="tag g">'+ct.n.toUpperCase()+'</span>':(l.matched?'<span class="tag g">GOOD READ: '+ct.n.toUpperCase()+'</span>':'<span class="tag r">MISREAD: QUOTING BLIND</span>'))+'</div></div>';
   var s2=nextBar('Build the number. Watch their reaction, then send it.')+head+'<div class="card">';
-  if(q.oem) s2+='<div class="h sm">AVIONICS: '+OEMS[q.oem].n.toUpperCase()+(q.dt?' ('+TIER_NAME[q.dt].toUpperCase()+')':'')+'</div><div class="row" style="margin:6px 0 8px">'+[['budget','BUDGET'],['standard','STANDARD'],['premium','PREMIUM']].map(function(g){ return '<button class="chip'+(l.sel.gear===g[0]?' on':'')+'" data-a="gear" data-v="'+g[0]+'">'+g[1]+(g[0]==='premium'&&q.dt?'<small>kickback</small>':'')+'</button>'; }).join('')+'</div>';
+  if(q.oem) s2+='<div class="h sm">AVIONICS: '+OEMS[q.oem].n.toUpperCase()+(q.dt?' ('+TIER_NAME[q.dt].toUpperCase()+')':'')+'</div><div class="row" style="margin:6px 0 8px">'+[['budget','BUDGET'],['standard','STANDARD'],['premium','PREMIUM']].map(function(g){ return '<button class="chip'+(l.sel.gear===g[0]?' on':'')+'" data-a="gear" data-v="'+g[0]+'">'+g[1]+(g[0]==='premium'&&q.dt?'<small>dealer margin</small>':'')+'</button>'; }).join('')+'</div>';
   s2+='<div class="h sm">CONSUMABLES</div><div class="row" style="margin:6px 0 8px">'+[['lean','LEAN'],['fair','FAIR'],['padded','PADDED']].map(function(g){ return '<button class="chip'+(l.sel.cons===g[0]?' on':'')+'" data-a="cons" data-v="'+g[0]+'">'+g[1]+'</button>'; }).join('')+'</div>';
   s2+='<div class="line"><span>Labor ('+q.hours+' hrs)</span><b>'+money(q.labor)+'</b></div><div class="line"><span>'+(q.oem?'Avionics':'Shop materials')+'</span><b>'+money(q.gear)+'</b></div><div class="line"><span>Consumables</span><b>'+money(q.cons)+'</b></div>'
-    +(q.fee?'<div class="line"><span>Dealer fee</span><b>'+money(q.fee)+'</b></div>':'')+(q.kick?'<div class="line"><span>Your kickback</span><b class="pos">+'+money(q.kick)+'</b></div>':'')
+    +(q.fee?'<div class="line"><span>Dealer fee</span><b>'+money(q.fee)+'</b></div>':'')+(q.kick?'<div class="line"><span>Your dealer margin</span><b class="pos">+'+money(q.kick)+'</b></div>':'')
     +'<div class="line tot"><span>QUOTE</span><b>'+money(q.total)+'</b></div><div class="t" style="color:'+mood.c+'">'+mood.t+'</div></div>';
   return s2+'<div class="row">'+btn('home','PASS','ghost')+btn('send','SEND QUOTE ▶','go')+'</div>'; };
 ACT.probe=function(k){ var l=leadById(G.ui.lead); if(l && l.asked.length<askLimit()){ l.asked.push(k); render(); } };
@@ -706,9 +707,9 @@ ACT.hustle=function(k){ if(k==='ramp'){ if(G.rampWeek>=G.week) return; G.rampWee
   else { if(G.cash<1200) return; G.cash-=1200; G.adWeeks=4; G.rep+=1; sCash(); toast('Ads are out. More walk-ins for four weeks.'); }
   go('home'); };
 function dealerReq(o,t){ var hard=OEMS[o].hard?1.4:1; return {fee:Math.round(TIER_FEE[t]*hard),rep:Math.round(TIER_REP[t]*hard)+(OEMS[o].hard?20:0),sales:TIER_SALES[t]}; }
-DOCK.dealers=function(){ var s='<div class="card"><div class="h">DEALER LINES</div><div class="t sm mu">A dealer buys the boxes cheaper and earns a kickback on every PREMIUM sale. Sell a line to earn its dealership.</div></div>';
+DOCK.dealers=function(){ var s='<div class="card"><div class="h">DEALER LINES</div><div class="t sm mu">A dealer buys the boxes cheaper and earns a margin on every PREMIUM sale. Sell a line to earn its dealership.</div></div>';
   OEM_ORDER.forEach(function(o){ var d=OEMS[o]; if(d.era>G.era) return; var t=dealerTier(o), sales=G.sales[o]||0;
-    if(t>=3){ s+='<div class="card good"><div class="h">'+d.n.toUpperCase()+' <span class="tag g">PREMIER</span></div><div class="t sm">'+d.ds+' • kickback 15%</div></div>'; return; }
+    if(t>=3){ s+='<div class="card good"><div class="h">'+d.n.toUpperCase()+' <span class="tag g">PREMIER</span></div><div class="t sm">'+d.ds+' • margin 15%</div></div>'; return; }
     var r=dealerReq(o,t+1), ok=sales>=r.sales&&G.rep>=r.rep&&G.cash>=r.fee;
     s+='<button class="opt" data-a="dealer" data-v="'+o+'"'+(ok?'':' disabled')+'><b>'+d.n.toUpperCase()+' • '+TIER_NAME[t].toUpperCase()+' ▶ '+TIER_NAME[t+1].toUpperCase()+'</b>'+d.ds+'<br>Sales '+sales+'/'+r.sales+' • rep '+G.rep+'/'+r.rep+' • '+money(r.fee)+'</button>'; });
   return s+'<div class="row">'+btn('nav','SHOP','ghost','shop')+btn('home','THE FLOOR','ghost')+'</div>'; };
@@ -853,7 +854,7 @@ ACT.beatok=function(){ processQueue(); };
 ACT.restart=function(){ G=newGame(); G.stageMode='hangar'; arriveLeads(); go('home'); };
 ACT.jc=function(v){ var b=G.ui.beat, q=CALLS[b.i], bay=b.slot>=0?G.bays[b.slot]:null;
   if(v==='safe'){ G.culture=clamp(G.culture+2,0,100); b.res={h:'DONE RIGHT',t:'It took a little longer. The crew saw how the boss calls it. Culture is up.'}; sGood(); }
-  else { if(bay) bay.corners++; if(Math.random()<0.45){ jobHit(-q.cost,'Rework'); G.culture=clamp(G.culture-2,0,100); b.res={h:'IT WENT WRONG',t:q.bad+' '+money(q.cost)+' of rework lands on your next invoice.',bad:1}; sBad(); }
+  else { if(bay) bay.corners++; G.rec.corners++; if(Math.random()<0.45){ jobHit(-q.cost,'Rework'); G.culture=clamp(G.culture-2,0,100); b.res={h:'IT WENT WRONG',t:q.bad+' '+money(q.cost)+' of rework lands on your next invoice.',bad:1}; sBad(); }
     else { if(bay) bay.prog=Math.min(bay.weeks,bay.prog+0.5); b.res={h:'GOT AWAY WITH IT',t:'Half a week saved. But a corner cut rides along with the airplane, and comebacks remember.'}; } }
   render(); };
 ACT.conf=function(k){ var o=CONF.filter(function(x){ return x.k===k; })[0], b=G.ui.beat; if(!o||G.cash<o.cost) return; G.cash-=o.cost;
@@ -865,6 +866,84 @@ ACT.shownext=function(){ G.ui.step=(G.ui.step||0)+1; if(G.ui.step<=3){ showArt(G
 ACT.showpick=function(i){ var p=(SHOW[G.era]||SHOW[1])[+i], b=G.ui.beat; G.wave={job:p.job,left:8}; if(p.oem) G.sales[p.oem]=(G.sales[p.oem]||0)+2; G.rep+=1;
   b.res={h:'BACKING THE '+p.n.toUpperCase(),t:'Owners will walk in asking for it, and it pays a little better while the buzz lasts.'+(p.oem?' +2 toward your '+OEMS[p.oem].n+' dealership.':'')}; sBig(); drawDock(); };
 
+
+/* ============ THE REPAIR STATION: capability list, calibration, inspection, records, FAA ============ */
+var RATING={cert:'Instrument',xpdr:'Radio Class 3',audio:'Radio Class 1',radio:'Radio Class 1',elt:'Radio Class 1',harness:'Limited Airframe',eis:'Instrument',glass:'Instrument',ap:'Instrument',adsb:'Radio Class 3',nav:'Radio Class 2',traffic:'Radio Class 3',radar:'Radio Class 3',datalink:'Radio Class 1'};
+var TOOLS={ps:{n:'Pitot-static test set',cost:900},xp:{n:'Transponder test set',cost:1100}}, TOOL_OF={cert:'ps',glass:'ps',ap:'ps',xpdr:'xp',adsb:'xp',traffic:'xp'};
+function recordsFor(job){ var j=JOBS[job];
+  if(job==='cert') return ['Logbook entry with test results (43.9)','Altimeter and static system tested to Part 43 Appendix E','Next due in 24 calendar months'];
+  if(job==='xpdr') return ['Logbook entry with test results (43.9)','Transponder tested to Part 43 Appendix F','Next due in 24 calendar months'];
+  if(job==='harness') return ['Logbook entry (43.9)','Wiring per AC 43.13 practices','Continuity and load check recorded'];
+  var r=['Logbook entry (43.9)','FAA Form 337, major alteration','STC and installation data','Weight and balance revision'];
+  if(job==='elt') r=['Logbook entry (43.9)','FAA Form 337, major alteration','Beacon registered, battery date recorded','Weight and balance revision'];
+  else if(j.weeks>=4||job==='nav') r.push('Flight manual supplement in the airplane'); return r; }
+var _newGame=newGame; newGame=function(){ var g=_newGame(); g.caps={cert:1,xpdr:1,audio:1,radio:1,elt:1,harness:1}; g.cal={ps:30,xp:18}; g.rec={corners:0,uncal:0,above:0,noinsp:0,releases:0}; g.faaYear=0; g.faaClean=0; return g; };
+function capCost(job){ return Math.round(JOBS[job].pay*0.3/100)*100; }
+function capTech(job){ var need=Math.max(1,JOBS[job].cred); return G.crew.filter(function(t){ return t.cred>=need; })[0]||null; }
+function calLeft(k){ return G.cal[k]-G.week; }
+function toolDue(job){ var k=TOOL_OF[job]; return (k && calLeft(k)<=0)?k:null; }
+function inspectors(){ return G.crew.filter(function(t){ return t.cred>=2 && !t.away; }); }
+function pickInspector(b){ var list=inspectors().sort(function(a,c){ var ai=b.crew.indexOf(a.id)>=0?1:0, ci=b.crew.indexOf(c.id)>=0?1:0; return ai-ci||c.skill-a.skill; }); return list[0]||null; }
+var _settle=settle; settle=function(b,q,testOK,inv){ if(credShort(b)) G.rec.above++; G.rec.releases++; return _settle(b,q,testOK,inv); };
+
+/* the lead dock gains two gates: capability and calibration */
+var _leadDock=DOCK.lead;
+DOCK.lead=function(ui){ var l=leadById(ui.lead); if(!l) return DOCK.home(); var j=JOBS[l.job];
+  if(!G.caps[l.job]){ var t=capTech(l.job), cost=capCost(l.job), need=CRED[Math.max(1,j.cred)];
+    return nextBar('This work is not on your capability list yet.')+'<div class="card bad"><div class="h">'+l.owner.toUpperCase()+' WANTS: '+j.short+'</div><div class="t">'+j.ds+'</div><div class="t sm" style="color:var(--org)">A repair station may only do work on its capability list. To add it you self-evaluate: the data, the tooling, and a trained tech.</div>'
+      +'<div class="line" style="margin-top:6px"><span>Rating it falls under</span><b>'+RATING[l.job]+'</b></div><div class="line"><span>Data and tooling</span><b class="'+(G.cash>=cost?'pos':'negc')+'">'+money(cost)+'</b></div><div class="line"><span>Trained tech ('+need+' or higher)</span><b class="'+(t?'pos':'negc')+'">'+(t?t.name:'none yet')+'</b></div></div>'
+      +btn('addcap','ADD IT TO THE CAPABILITY LIST ▶','go big',l.job,!(t&&G.cash>=cost))+btn('refer','REFER THEM TO ANOTHER SHOP','ghost'); }
+  var s=_leadDock(ui), k=toolDue(l.job);
+  if(k && l.interest!=null) s=s.replace('<div class="row">'+btn('home','PASS','ghost'),'<div class="card bad"><div class="h sm" style="color:var(--red)">TEST SET OUT OF CALIBRATION</div><div class="t sm">The '+TOOLS[k].n.toLowerCase()+' is past due. Using it anyway is a finding waiting to happen.</div>'+btn('calib','CALIBRATE NOW • '+money(TOOLS[k].cost),'warn',k,G.cash<TOOLS[k].cost)+'</div><div class="row">'+btn('home','PASS','ghost'));
+  return s; };
+ACT.addcap=function(job){ var cost=capCost(job); if(G.caps[job]||!capTech(job)||G.cash<cost) return; G.cash-=cost; G.caps[job]=1; sBig(); toast(JOBS[job].short+' is on your capability list.'); render(); };
+ACT.refer=function(){ var l=leadById(G.ui.lead); if(l) removeLead(l); toast('Sent them down the field. Staying inside your list is the job.'); go('home'); };
+ACT.calib=function(k){ var t=TOOLS[k]; if(!t||G.cash<t.cost) return; G.cash-=t.cost; G.cal[k]=G.week+52; sGood(); toast(t.n+' calibrated. Good for a year.'); render(); };
+var _send=ACT.send; ACT.send=function(){ var l=leadById(G.ui.lead), job=l&&l.job, before=G.jobsStarted||0; _send(); if(job && G.ui.dock==='bay'){ var b=G.bays[G.ui.bay]; if(b && b.job===job && toolDue(job) && !b.uncal){ b.uncal=true; b.corners++; G.rec.uncal++; } } };
+
+/* final inspection: someone on the roster buys the work back */
+ACT.deliver=function(v){ var b=G.bays[G.ui.bay]; if(!b) return; var q=quality(b), slot=b.slot, insp=pickInspector(b), contract=(v==='contract');
+  if(!insp && !contract){ go('noinsp',{bay:slot}); return; }
+  if(contract){ if(G.cash<700) { toast('Need '+money(700)+'.'); return; } G.cash-=700; G.rec.noinsp++; }
+  var self=insp && b.crew.indexOf(insp.id)>=0, name=insp?insp.name:'a contract inspector', skill=insp?insp.skill:7;
+  var defect=Math.random()<clamp(0.78-q/125,0.08,0.7), caught=defect && Math.random()<clamp(0.45+skill*0.05-(self?0.2:0),0.3,0.95);
+  if(caught){ startTask('trace',{title:'FINAL INSPECTION',job:b.job,intro:name+' found a discrepancy on the buy-back. Find the fault before it is released.'},function(score){ go('invoice',{bay:slot,ok:score>=0.6,insp:name,self:self,found:1}); }); }
+  else go('invoice',{bay:slot,ok:!defect,insp:name,self:self}); };
+DOCK.noinsp=function(ui){ return nextBar('Nothing leaves a repair station without an inspection.')+'<div class="card bad"><div class="h" style="color:var(--red)">NO INSPECTOR ON THE ROSTER</div><div class="t">Final inspection takes a CAET Advanced or higher who is in the shop this week. Bring one up, hire one, or pay for an outside buy-back.</div></div>'
+  +btn('deliver','CONTRACT AN INSPECTOR • '+money(700),'warn','contract',G.cash<700)+btn('home','WAIT','ghost'); };
+var _invoice=DOCK.invoice;
+DOCK.invoice=function(ui){ var b=G.bays[ui.bay]; if(!b) return DOCK.home(); var s=_invoice({bay:ui.bay,ok:ui.found?ui.ok:true});
+  var rec='<div class="card"><div class="h sm">RETURN TO SERVICE</div><div class="t sm">Inspected and released by <b style="color:var(--yel)">'+(ui.insp||'the shop')+'</b>'+(ui.self?' <span style="color:var(--org)">(also worked the job)</span>':'')+'</div>'+recordsFor(b.job).map(function(r){ return '<div class="t sm">✔ '+r+'</div>'; }).join('')+(b.uncal?'<div class="t sm" style="color:var(--red)">✘ Tested with an out-of-calibration test set</div>':'')+'</div>';
+  return s.replace('<div class="card"><div class="h sm">THE INVOICE',rec+'<div class="card"><div class="h sm">THE INVOICE'); };
+
+/* the certificate: what the station is, on one panel */
+DOCK.cert=function(){ var held={}, s=''; Object.keys(G.caps).forEach(function(k){ (held[RATING[k]]=held[RATING[k]]||[]).push(JOBS[k].short); });
+  s+='<div class="card hot"><div class="h">AIR AGENCY CERTIFICATE</div><div class="t sm mu">Part 145 repair station. You may only perform work on the capability list below.</div>'+Object.keys(held).sort().map(function(r){ return '<div class="clue" style="border-color:var(--teal)"><b style="color:var(--teal)">'+r.toUpperCase()+'</b>'+held[r].join(' • ')+'</div>'; }).join('')+'</div>';
+  var more=Object.keys(JOBS).filter(function(k){ return !G.caps[k] && JOBS[k].era<=G.era; });
+  if(more.length) s+='<div class="card"><div class="h sm">ADD A CAPABILITY</div></div>'+more.map(function(k){ var t=capTech(k), c=capCost(k); return '<button class="opt" data-a="addcap" data-v="'+k+'"'+((t&&G.cash>=c)?'':' disabled')+'><b>'+JOBS[k].short+' • '+money(c)+'</b>'+RATING[k]+' • needs a '+CRED[Math.max(1,JOBS[k].cred)]+(t?' ('+t.name+')':' (none yet)')+'</button>'; }).join('');
+  s+='<div class="card"><div class="h sm">TEST EQUIPMENT</div>'+Object.keys(TOOLS).map(function(k){ var d=calLeft(k); return '<div class="line"><span>'+TOOLS[k].n+'</span><b class="'+(d<=0?'negc':(d<=4?'':'pos'))+'">'+(d<=0?'OVERDUE':'cal due in '+d+' wk')+'</b></div>'+(d<=8?'<div style="margin:4px 0 8px">'+btn('calib','CALIBRATE • '+money(TOOLS[k].cost),d<=0?'warn':'',k,G.cash<TOOLS[k].cost)+'</div>':''); }).join('')+'</div>';
+  var ins=G.crew.filter(function(t){ return t.cred>=2; });
+  s+='<div class="card"><div class="h sm">INSPECTION ROSTER</div>'+(ins.length?ins.map(function(t){ return '<div class="line"><span>'+t.name+'</span><b>'+CRED[t.cred]+'</b></div>'; }).join(''):'<div class="t" style="color:var(--red)">No one. Work cannot be released without an outside inspector.</div>')+'<div class="t sm mu">An inspector who did not turn the wrenches catches more.</div></div>';
+  s+='<div class="card"><div class="h sm">FAA SURVEILLANCE</div><div class="t sm">'+(G.faaYear?'Clean visits: '+G.faaClean+'. ':'')+'Your FSDO inspector visits every summer and looks at the record you actually built.</div></div>';
+  return s+'<div class="row">'+btn('nav','SHOP','ghost','shop')+btn('home','THE FLOOR','ghost')+'</div>'; };
+var _shop=DOCK.shop; DOCK.shop=function(){ return btn('nav','YOUR CERTIFICATE AND CAPABILITY LIST','pinkb','cert')+_shop(); };
+var _home=DOCK.home; DOCK.home=function(){ var s=_home(), due=Object.keys(TOOLS).filter(function(k){ return calLeft(k)<=3; });
+  if(due.length) s=s.replace('<div class="row">'+btn('nav','CREW','','crew'),'<button class="opt" data-a="nav" data-v="cert" style="border-color:var(--org)"><b style="color:var(--org)">⚠ CALIBRATION '+(calLeft(due[0])<=0?'OVERDUE':'DUE SOON')+'</b>'+TOOLS[due[0]].n+'. Tap to open your certificate.</button><div class="row">'+btn('nav','CREW','','crew'));
+  return s; };
+
+/* the FSDO visit: an audit of the choices already made */
+BEAT_INIT.faa=function(b){ var r=G.rec, f=[];
+  if(r.uncal) f.push(['Test equipment used past its calibration date ('+r.uncal+')',1500*r.uncal,3]);
+  if(r.corners-r.uncal>0) f.push(['Steps skipped against the manual ('+(r.corners-r.uncal)+')',800*(r.corners-r.uncal),2]);
+  if(r.above) f.push(['Training records do not cover work performed ('+r.above+')',600*r.above,2]);
+  if(r.noinsp) f.push(['No inspector on the roster for '+r.noinsp+' release'+(r.noinsp>1?'s':''),0,1]);
+  b.f=f; b.n=r.releases; var cost=0, rep=0; f.forEach(function(x){ cost+=x[1]; rep+=x[2]; });
+  if(f.length){ if(cost) jobHit(-cost,'Corrective action'); G.rep=Math.max(0,G.rep-rep); G.culture=clamp(G.culture-2,0,100); sBad(); } else { G.rep+=4; G.culture=clamp(G.culture+3,0,100); G.faaClean++; sGood(); }
+  b.cost=cost; b.rep=rep; G.rec={corners:0,uncal:0,above:0,noinsp:0,releases:0}; };
+var _beat=DOCK.beat; DOCK.beat=function(ui){ var b=ui.beat; if(b.k!=='faa') return _beat(ui);
+  if(!b.f.length) return '<div class="card good"><div class="h">FSDO VISIT: NO FINDINGS</div><div class="t">Your inspector pulled '+b.n+' work orders, the training files and the calibration records. Everything matched the manual.</div><div class="line"><span>Reputation</span><b class="pos">+4</b></div></div>'+btn('beatok','CONTINUE ▶','go');
+  return '<div class="card bad"><div class="h" style="color:var(--red)">FSDO VISIT: '+b.f.length+' FINDING'+(b.f.length>1?'S':'')+'</div><div class="t sm mu">Your inspector pulled '+b.n+' work orders. These came from choices made on the floor.</div>'+b.f.map(function(x){ return '<div class="line"><span>'+x[0]+'</span><b class="negc">'+(x[1]?money(-x[1]):'noted')+'</b></div>'; }).join('')
+    +'<div class="line tot"><span>Reputation</span><b class="negc">-'+b.rep+'</b></div>'+(b.cost?'<div class="t sm">Corrective action lands on your next invoice.</div>':'')+'</div>'+btn('beatok','CONTINUE ▶','go'); };
 /* ============ BOOT ============ */
 function boot(){ G=newGame(); $('#stage').addEventListener('click',onStageTap); $('#dock').addEventListener('click',onDockTap);
   var snd=$('#snd'); if(snd) snd.addEventListener('click',function(){ soundOn=!soundOn; hud(); });
@@ -890,9 +969,14 @@ function selfTest(){ var out=[], ok=function(n,c){ out.push((c?'PASS ':'FAIL ')+
   var c0=G.cash, res=settle(b,qq,true,inv); ok('collect pays once and frees the bay',Math.abs(G.cash-(c0+inv.net))<=1&&!G.bays[slot]&&G.reviews.length===1&&res.review.stars>=1);
   var t=G.crew[0]; t.cred=0; t.skill=CRED_SKILL[1]; t.study=100; ok('ready tech can certify',canCertify(t)); t.study=10; ok('unready tech cannot',!canCertify(t));
   ok('award score has five parts',(function(){ var a=awardScore(); return a.total===a.stars+a.loyal+a.people+a.culture+a.dealers; })());
+  ok('station starts with a capability list and calibrated tools',G.caps.cert&&!G.caps.radar&&calLeft('ps')>0);
+  ok('capability cost and records exist for every job',Object.keys(JOBS).every(function(k){ return capCost(k)>0&&recordsFor(k).length>=3&&RATING[k]; }));
+  G.crew[0].cred=2; ok('a CAET Advanced can inspect',inspectors().length>=1);
+  G.cal.ps=0; ok('overdue tool is flagged',toolDue('cert')==='ps'&&!toolDue('audio')); G.cal.ps=G.week+52;
+  (function(){ G.rec={corners:1,uncal:1,above:1,noinsp:0,releases:5}; var r0=G.rep, bt={k:'faa'}; BEAT_INIT.faa(bt); ok('FAA visit writes findings from the record',bt.f.length===2&&G.rep<r0&&G.rec.releases===0); var b2={k:'faa'}; BEAT_INIT.faa(b2); ok('clean record, no findings',b2.f.length===0); ok('faa beat renders',DOCK.beat({beat:bt}).indexOf('FINDING')>0); })();
   ['wire','crimp','pulse','sniff','trace','paper'].forEach(function(k){ var got=null; startTask(k,{title:'T'},function(s){ got=s; }); var drew=$('#stage').innerHTML.length>200; ACT.tskip(); ok('task '+k+' draws and finishes',drew&&got===null); });
   G.queue=[]; if(T&&T.timer) clearTimeout(T.timer); T=null; G.task=null; G.stageMode='hangar';
-  Object.keys(DOCK).forEach(function(k){ if(k==='beat'||k==='task') return; var h=''; try{ h=DOCK[k]({dock:k,lead:-1,bay:0,tech:G.crew[0].id,ramp:0,w:{owner:'A',type:'budget',why:'over',over:5},res:res,net:1,h:'H',t:'T',ok:true}); }catch(e){ h='ERR '+e.message; } ok('dock '+k+' renders',h.length>20&&h.indexOf('ERR')!==0&&h.indexOf('undefined')<0&&h.indexOf('NaN')<0); });
+  Object.keys(DOCK).forEach(function(k){ if(k==='beat'||k==='task') return; var h=''; try{ h=DOCK[k]({dock:k,lead:-1,bay:0,tech:G.crew[0].id,ramp:0,w:{owner:'A',type:'budget',why:'over',over:5},res:res,net:1,h:'H',t:'T',ok:true,insp:'Dana'}); }catch(e){ h='ERR '+e.message; } ok('dock '+k+' renders',h.length>20&&h.indexOf('ERR')!==0&&h.indexOf('undefined')<0&&h.indexOf('NaN')<0); });
   ['quit','cbnote','era','milestone','win','call','conf','show'].forEach(function(k){ var bt={k:k,name:'Rook',owner:'A',era:2}, h=''; try{ if(BEAT_INIT[k]) BEAT_INIT[k](bt); h=DOCK.beat({beat:bt,step:0}); }catch(e){ h='ERR '+e.message; } ok('beat '+k+' renders',h.length>20&&h.indexOf('ERR')!==0&&h.indexOf('undefined')<0); });
   ok('no em-dash in the page',document.documentElement.outerHTML.indexOf(String.fromCharCode(8212))<0);
   var fails=out.filter(function(x){ return x.indexOf('FAIL')===0; }).length; document.body.innerHTML='<pre id="testout" style="color:#fff;font:14px monospace;padding:12px;white-space:pre-wrap">'+out.length+' checks, '+fails+' failed\n'+out.join('\n')+'</pre>'; window.TEST={n:out.length,fails:fails,out:out}; }
